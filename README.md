@@ -3,7 +3,7 @@
 예비초·초1 학부모를 위한 무료 학습지 PDF를 모아 두는 정적 사이트(GitHub Pages용)입니다.
 빌드 도구 없이 HTML + CSS + JS + `data/materials.json`만으로 동작합니다.
 
-- 배포 주소(예정): https://hwany92.github.io/today-study/
+- 배포 주소(예정): https://hwany92.github.io/HwanYoung-Park/
 - 운영 핸들: `welcome-park` · 문의/협찬: welcome-park@naver.com · 블로그: https://blog.naver.com/welcome-park
 
 ## 폴더 구조
@@ -41,10 +41,10 @@ python3 -m http.server 8000
 
 ## GitHub Pages 배포 (메인에서 진행)
 
-1. `hwany92` 계정에 `today-study` 저장소를 만든다.
-2. 이 폴더(`sites/today-study/`)의 **내용물**을 저장소 루트에 push한다 (`index.html`이 루트에 오도록).
+1. 저장소: `hwany92/HwanYoung-Park` (Public) — 이 폴더(`sites/today-study/`)가 저장소 루트입니다.
+2. 이 폴더의 **내용물**을 저장소 루트에 push한다 (`index.html`이 루트에 오도록).
 3. 저장소 Settings → Pages → Build and deployment: **Deploy from a branch** → `main` / `/ (root)`.
-4. 잠시 뒤 https://hwany92.github.io/today-study/ 확인.
+4. 잠시 뒤 https://hwany92.github.io/HwanYoung-Park/ 확인.
 5. 사이트맵은 Google Search Console에 `sitemap.xml`을 제출한다.
 
 ## 매일 아침 새 자료 추가하는 법 (3단계)

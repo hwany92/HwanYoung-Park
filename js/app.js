@@ -1,0 +1,635 @@
+/* ==========================================================================
+   오늘의 한 장 학습자료실 — app.js
+   data/materials.json 하나만 불러와 탭·필터·검색·카드·미리보기를 렌더링한다.
+   새 자료를 올릴 때는 JSON에 1항목 + PDF·썸네일 파일 2개만 추가하면 된다.
+   ========================================================================== */
+(() => {
+  'use strict';
+
+  const ICON_DOWNLOAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7.5 11 4.5 4.5L16.5 11"/><path d="M5 20h14"/></svg>';
+  const ICON_BOOK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8.5 7H16"/><path d="M8.5 11H14"/></svg>';
+  const ICON_SEARCH_EMPTY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8.5 11h5"/></svg>';
+
+  const state = { tab: 'all', grade: 'all', subject: 'all', query: '', sort: 'newest' };
+  let data = null;
+  let newestDate = '';
+  let adMid = null;
+  const catMap = new Map();
+  const subjMap = new Map();
+  const orderMap = new Map();
+  let searchTimer = 0;
+
+  // 미리보기 대화상자 상태
+  const pv = { material: null, items: [], index: 0 };
+  let pvTouchX = null;
+  let pvTouchY = null;
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  const els = {
+    tabs: $('#tabs'),
+    materials: $('#materials'),
+    controls: $('#controls'),
+    filters: $('.filters'),
+    grid: $('#card-grid'),
+    loading: $('#loading'),
+    empty: $('#empty-state'),
+    error: $('#error-state'),
+    retry: $('#retry-btn'),
+    gradeFilters: $('#grade-filters'),
+    subjectFilters: $('#subject-filters'),
+    search: $('#search-input'),
+    searchClear: $('#search-clear'),
+    sort: $('#sort-select'),
+    resultCount: $('#result-count'),
+    resetFilters: $('#reset-filters'),
+    statTotal: $('#stat-total'),
+    statTabs: $('#stat-tabs'),
+    toTop: $('#to-top'),
+    dialog: $('#preview-dialog'),
+    pvStage: $('#pv-stage'),
+    pvTitle: $('#pv-title'),
+    pvBadges: $('#pv-badges'),
+    pvImage: $('#pv-image'),
+    pvCounter: $('#pv-counter'),
+    pvPrev: $('#pv-prev'),
+    pvNext: $('#pv-next'),
+    pvThumbs: $('#pv-thumbs'),
+    pvDesc: $('#pv-desc'),
+    pvMeta: $('#pv-meta'),
+    pvActions: $('#pv-actions'),
+    pvCredit: $('#pv-credit'),
+    pvClose: $('#pv-close'),
+  };
+
+  /* ── 유틸 ─────────────────────────────────────────────────────────── */
+  const esc = (value = '') => String(value).replace(/[&<>"']/g, (c) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+
+  const prefersReducedMotion = () =>
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const formatDate = (iso) => String(iso || '').replace(/-/g, '.');
+  const formatDateShort = (iso) => {
+    const parts = String(iso || '').split('-');
+    return parts.length === 3 ? `${parts[1]}.${parts[2]}` : String(iso || '');
+  };
+  const formatDateLong = (iso) => {
+    const parts = String(iso || '').split('-');
+    return parts.length === 3 ? `${parts[0]}년 ${Number(parts[1])}월 ${Number(parts[2])}일` : String(iso || '');
+  };
+
+  const countForTab = (tabId) => (
+    tabId === 'all' ? data.materials.length : data.materials.filter((m) => m.category === tabId).length
+  );
+
+  /* ── 탭 ───────────────────────────────────────────────────────────── */
+  function renderTabs() {
+    const tabs = [{ id: 'all', label: '전체' }, ...data.categories];
+    els.tabs.innerHTML = tabs.map((t) => {
+      const count = countForTab(t.id);
+      const active = state.tab === t.id;
+      const catAttr = t.id === 'all' ? '' : ` data-cat="${esc(t.id)}"`;
+      const countHtml = count > 0
+        ? `<span class="tab-count">${count}</span>`
+        : '<span class="tab-count tab-count-soon">준비 중</span>';
+      return `<button class="tab${active ? ' is-active' : ''}" type="button" role="tab"
+        id="tab-${esc(t.id)}" aria-selected="${active}" aria-controls="card-grid"
+        tabindex="${active ? '0' : '-1'}" data-tab="${esc(t.id)}"${catAttr}>
+        <span class="tab-label">${esc(t.label)}</span>${countHtml}
+      </button>`;
+    }).join('');
+  }
+
+  function setTab(tabId, opts = {}) {
+    if (!data) return;
+    if (state.tab === tabId && !opts.force) {
+      if (opts.focus !== false) focusActiveTab();
+      return;
+    }
+    state.tab = tabId;
+    state.grade = 'all';
+    state.subject = 'all';
+    state.query = '';
+    els.search.value = '';
+    els.searchClear.hidden = true;
+
+    renderTabs();
+    renderFilterChips();
+    renderGrid();
+
+    if (opts.focus !== false) focusActiveTab();
+    if (opts.scroll !== false) scrollToMaterialsTop();
+  }
+
+  function focusActiveTab() {
+    const active = document.getElementById(`tab-${state.tab}`);
+    if (active) active.focus({ preventScroll: true });
+  }
+
+  function scrollToMaterialsTop() {
+    const barH = $('.tabbar') ? $('.tabbar').offsetHeight : 60;
+    const top = els.materials.getBoundingClientRect().top + window.scrollY - barH - 6;
+    if (window.scrollY > top + 8) {
+      window.scrollTo({ top: Math.max(0, top), behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    }
+  }
+
+  /* ── 필터 칩 ──────────────────────────────────────────────────────── */
+  function chipHtml(kind, id, label) {
+    const active = state[kind] === id;
+    return `<button class="chip${active ? ' is-active' : ''}" type="button"
+      data-filter="${kind}" data-value="${esc(id)}" aria-pressed="${active}">${esc(label)}</button>`;
+  }
+
+  function renderFilterChips() {
+    els.gradeFilters.innerHTML = [{ id: 'all', label: '전체' }, ...data.grades]
+      .map((g) => chipHtml('grade', g.id, g.label)).join('');
+    els.subjectFilters.innerHTML = [{ id: 'all', label: '전체' }, ...data.subjects]
+      .map((s) => chipHtml('subject', s.id, s.label)).join('');
+  }
+
+  /* ── 필터링 · 정렬 ────────────────────────────────────────────────── */
+  function haystack(item) {
+    const cat = catMap.get(item.category);
+    const subjLabels = (item.subjects || []).map((id) => (subjMap.get(id) || {}).label || '').join(' ');
+    return [
+      item.title, item.subtitle, item.stage, item.grade,
+      cat ? cat.label : '', subjLabels, (item.tags || []).join(' '),
+    ].join(' ').toLowerCase();
+  }
+
+  function matchesGrade(item, gradeId) {
+    if (gradeId === 'all') return true;
+    const def = data.grades.find((g) => g.id === gradeId);
+    if (!def) return true;
+    return (item.grades || []).some((code) => def.codes.includes(code));
+  }
+
+  function getVisible() {
+    const tokens = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const list = data.materials.filter((m) => {
+      if (state.tab !== 'all' && m.category !== state.tab) return false;
+      if (!matchesGrade(m, state.grade)) return false;
+      if (state.subject !== 'all' && !(m.subjects || []).includes(state.subject)) return false;
+      if (tokens.length) {
+        const hay = haystack(m);
+        if (!tokens.every((t) => hay.includes(t))) return false;
+      }
+      return true;
+    });
+
+    const order = (m) => orderMap.get(m.id) || 0;
+    if (state.sort === 'oldest') {
+      list.sort((a, b) => a.date.localeCompare(b.date) || order(a) - order(b));
+    } else if (state.sort === 'title') {
+      list.sort((a, b) => a.title.localeCompare(b.title, 'ko'));
+    } else {
+      list.sort((a, b) => b.date.localeCompare(a.date) || order(a) - order(b));
+    }
+    return list;
+  }
+
+  /* ── 카드 ─────────────────────────────────────────────────────────── */
+  function cardHtml(m) {
+    const cat = catMap.get(m.category);
+    const isNew = m.date === newestDate;
+    const extras = (m.extras || []).map((x) => (
+      `<a class="extra-link" href="${esc(x.pdf)}" target="_blank" rel="noopener">${esc(x.label)}</a>`
+    )).join('');
+    return `
+    <article class="card" id="item-${esc(m.id)}" data-cat="${esc(m.category)}" data-id="${esc(m.id)}">
+      <div class="card-thumb">
+        <button class="thumb-btn" type="button" data-preview="${esc(m.id)}" aria-label="${esc(m.title)} 미리보기 크게 보기">
+          <img src="${esc(m.thumb)}" alt="${esc(m.title)} 학습지 표지 미리보기" width="600" height="800" loading="lazy" decoding="async">
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="card-tags">
+          <span class="badge badge-cat">${esc(cat ? cat.label : m.category)}</span>
+          <span class="badge badge-stage">${esc(m.stage)}</span>
+        </div>
+        <h3 class="card-title">${esc(m.title)}</h3>
+        <p class="card-desc">${esc(m.subtitle)}</p>
+        <div class="card-meta">
+          <span class="meta-grade">${esc(m.grade)}</span>
+          ${isNew ? '<span class="meta-new">NEW</span>' : ''}
+          <time class="meta-date" datetime="${esc(m.date)}" title="${esc(formatDateLong(m.date))}">${esc(formatDateShort(m.date))}</time>
+        </div>
+        <div class="card-actions">
+          <a class="btn btn-pdf" href="${esc(m.pdf)}" target="_blank" rel="noopener" aria-label="${esc(m.title)} PDF 새 창에서 열기">PDF 열기</a>
+          <a class="btn btn-dl" href="${esc(m.pdf)}" download aria-label="${esc(m.title)} PDF 다운로드" title="PDF 다운로드">${ICON_DOWNLOAD}</a>
+        </div>
+        ${extras ? `<div class="card-extras"><span class="extras-label">함께 받기</span>${extras}</div>` : ''}
+      </div>
+    </article>`;
+  }
+
+  function emptyStateHtml({ icon, title, desc, actionLabel, action }) {
+    return `
+      <div class="empty-icon" aria-hidden="true">${icon}</div>
+      <h3 class="empty-title">${esc(title)}</h3>
+      <p class="empty-desc">${esc(desc)}</p>
+      <button class="empty-btn" type="button" data-action="${esc(action)}">${esc(actionLabel)}</button>`;
+  }
+
+  function renderGrid() {
+    const tabTotal = countForTab(state.tab);
+    const cat = catMap.get(state.tab);
+    const narrowed = Boolean(state.query.trim()) || state.grade !== 'all' || state.subject !== 'all';
+
+    // 아직 자료가 없는 분류 탭 → 준비 중 안내
+    if (state.tab !== 'all' && tabTotal === 0) {
+      els.grid.hidden = true;
+      els.grid.innerHTML = '';
+      els.empty.hidden = false;
+      els.empty.innerHTML = emptyStateHtml({
+        icon: ICON_BOOK,
+        title: `${cat ? cat.label : ''} 자료는 준비 중이에요`,
+        desc: '매일 아침 새로운 학습지를 한 편씩 차례로 올릴 예정이에요. 곧 만나요!',
+        actionLabel: '전체 자료 보기',
+        action: 'go-all',
+      });
+      els.resultCount.textContent = `${cat ? cat.label : ''} · 준비 중`;
+      els.resetFilters.hidden = true;
+      return;
+    }
+
+    const list = getVisible();
+
+    if (list.length === 0) {
+      els.grid.hidden = true;
+      els.grid.innerHTML = '';
+      els.empty.hidden = false;
+      els.empty.innerHTML = emptyStateHtml({
+        icon: ICON_SEARCH_EMPTY,
+        title: '조건에 맞는 자료가 없어요',
+        desc: '검색어를 짧게 바꾸거나 필터를 초기화해 보세요.',
+        actionLabel: '필터 초기화',
+        action: 'reset',
+      });
+      els.resultCount.textContent = `조건에 맞는 자료 0종 (전체 ${tabTotal}종)`;
+      els.resetFilters.hidden = false;
+      return;
+    }
+
+    els.empty.hidden = true;
+    els.grid.hidden = false;
+    els.grid.innerHTML = list.map(cardHtml).join('');
+
+    // 광고 슬롯 2(목록 사이)가 주석 해제되어 있으면 6번째 카드 뒤에 넣는다
+    if (adMid && list.length > 4) {
+      const cards = $$('.card', els.grid);
+      const anchor = cards[Math.min(5, cards.length - 1)];
+      if (anchor) anchor.after(adMid);
+    }
+
+    const latest = list.reduce((acc, m) => (m.date > acc ? m.date : acc), '');
+    const tabLabel = state.tab === 'all' ? '전체' : (cat ? cat.label : '');
+    if (narrowed) {
+      els.resultCount.textContent = `조건에 맞는 자료 ${list.length}종 (${tabLabel} ${tabTotal}종 중)`;
+    } else {
+      els.resultCount.textContent = `${tabLabel} ${list.length}종의 학습자료 · 최신 ${formatDate(latest)}`;
+    }
+    els.resetFilters.hidden = !narrowed;
+  }
+
+  function resetFilters(opts = {}) {
+    state.query = '';
+    state.grade = 'all';
+    state.subject = 'all';
+    els.search.value = '';
+    els.searchClear.hidden = true;
+    renderFilterChips();
+    renderGrid();
+    if (opts.focusSearch) els.search.focus();
+  }
+
+  /* ── 미리보기 대화상자 ────────────────────────────────────────────── */
+  function openPreview(id, start = 0) {
+    const m = data.materials.find((x) => x.id === id);
+    if (!m) return;
+    const cat = catMap.get(m.category);
+    pv.material = m;
+    pv.items = (m.previews && m.previews.length) ? m.previews : [m.thumb];
+    pv.index = Math.max(0, Math.min(start, pv.items.length - 1));
+    els.dialog.setAttribute('data-cat', m.category);
+
+    els.pvBadges.innerHTML = `
+      <span class="badge badge-cat badge-inline" data-cat="${esc(m.category)}">${esc(cat ? cat.label : m.category)}</span>
+      <span class="badge badge-stage badge-inline">${esc(m.stage)}</span>`;
+    els.pvTitle.textContent = m.title;
+    els.pvDesc.textContent = m.subtitle;
+
+    const meta = [
+      `<li><span class="pv-meta-k">학년</span>${esc(m.grade)}</li>`,
+      `<li><span class="pv-meta-k">발행</span>${esc(formatDateLong(m.date))}</li>`,
+    ];
+    if (m.tags && m.tags.length) {
+      meta.push(`<li class="pv-tags">${m.tags.map((t) => `<span class="tag">#${esc(t)}</span>`).join('')}</li>`);
+    }
+    els.pvMeta.innerHTML = meta.join('');
+
+    const actions = [
+      `<a class="btn btn-pdf btn-lg" href="${esc(m.pdf)}" target="_blank" rel="noopener">PDF 열기 (새 창)</a>`,
+      ...(m.extras || []).map((x) => (
+        `<a class="btn btn-ghost" href="${esc(x.pdf)}" target="_blank" rel="noopener">${esc(x.label)} PDF</a>`
+      )),
+      `<a class="btn btn-ghost" href="${esc(m.pdf)}" download>PDF 저장</a>`,
+    ];
+    els.pvActions.innerHTML = actions.join('');
+
+    if (m.credit) {
+      els.pvCredit.textContent = m.credit;
+      els.pvCredit.hidden = false;
+    } else {
+      els.pvCredit.textContent = '';
+      els.pvCredit.hidden = true;
+    }
+
+    els.pvThumbs.innerHTML = pv.items.map((src, i) => `
+      <button class="pv-thumb${i === pv.index ? ' is-active' : ''}" type="button"
+        data-pv-index="${i}" aria-label="${i + 1}쪽 미리보기" aria-current="${i === pv.index ? 'true' : 'false'}">
+        <img src="${esc(src)}" alt="" loading="lazy" decoding="async">
+      </button>`).join('');
+    els.pvThumbs.hidden = pv.items.length <= 1;
+
+    renderPreviewPage();
+
+    if (!els.dialog.open) {
+      if (typeof els.dialog.showModal === 'function') els.dialog.showModal();
+      else els.dialog.setAttribute('open', '');
+      document.documentElement.classList.add('modal-open');
+    }
+  }
+
+  function renderPreviewPage() {
+    const total = pv.items.length;
+    if (!pv.material || !total) return;
+    const current = pv.items[pv.index];
+    els.pvImage.src = current;
+    els.pvImage.alt = `${pv.material.title} ${pv.index + 1}쪽 미리보기`;
+    els.pvCounter.textContent = `${pv.index + 1} / ${total}`;
+    els.pvPrev.disabled = pv.index === 0;
+    els.pvNext.disabled = pv.index === total - 1;
+    $$('.pv-thumb', els.pvThumbs).forEach((btn, i) => {
+      const active = i === pv.index;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-current', active ? 'true' : 'false');
+    });
+    // 옆 쪽 미리 불러오기
+    [pv.index + 1, pv.index - 1].forEach((i) => {
+      if (pv.items[i]) {
+        const img = new Image();
+        img.src = pv.items[i];
+      }
+    });
+  }
+
+  function stepPreview(delta) {
+    if (!pv.material) return;
+    const next = pv.index + delta;
+    if (next < 0 || next >= pv.items.length) return;
+    pv.index = next;
+    renderPreviewPage();
+  }
+
+  function closePreview() {
+    if (typeof els.dialog.close === 'function' && els.dialog.open) els.dialog.close();
+    else els.dialog.removeAttribute('open');
+    document.documentElement.classList.remove('modal-open');
+  }
+
+  function bindPreviewEvents() {
+    els.pvClose.addEventListener('click', closePreview);
+    els.pvPrev.addEventListener('click', () => stepPreview(-1));
+    els.pvNext.addEventListener('click', () => stepPreview(1));
+
+    els.pvThumbs.addEventListener('click', (e) => {
+      const btn = e.target.closest('.pv-thumb');
+      if (!btn) return;
+      const idx = Number(btn.dataset.pvIndex);
+      if (!Number.isNaN(idx)) {
+        pv.index = idx;
+        renderPreviewPage();
+      }
+    });
+
+    // 바깥(백드롭) 클릭으로 닫기
+    els.dialog.addEventListener('click', (e) => {
+      if (e.target === els.dialog) closePreview();
+    });
+    els.dialog.addEventListener('close', () => {
+      document.documentElement.classList.remove('modal-open');
+    });
+    els.dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); stepPreview(-1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); stepPreview(1); }
+    });
+
+    // 모바일 좌우 스와이프
+    els.pvStage.addEventListener('touchstart', (e) => {
+      const t = e.changedTouches[0];
+      pvTouchX = t.clientX;
+      pvTouchY = t.clientY;
+    }, { passive: true });
+    els.pvStage.addEventListener('touchend', (e) => {
+      if (pvTouchX === null) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - pvTouchX;
+      const dy = t.clientY - pvTouchY;
+      pvTouchX = null;
+      pvTouchY = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) stepPreview(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  }
+
+  /* ── 이벤트 바인딩 ────────────────────────────────────────────────── */
+  function bindEvents() {
+    els.tabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('.tab');
+      if (btn) setTab(btn.dataset.tab);
+    });
+
+    els.tabs.addEventListener('keydown', (e) => {
+      if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+      const tabs = $$('.tab', els.tabs);
+      const idx = tabs.indexOf(document.activeElement);
+      if (idx === -1) return;
+      e.preventDefault();
+      let next = idx;
+      if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+      if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+      if (e.key === 'Home') next = 0;
+      if (e.key === 'End') next = tabs.length - 1;
+      setTab(tabs[next].dataset.tab, { focus: false });
+      const focusEl = document.getElementById(`tab-${state.tab}`);
+      if (focusEl) focusEl.focus({ preventScroll: true });
+    });
+
+    els.filters.addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip');
+      if (!btn) return;
+      const kind = btn.dataset.filter;
+      const value = btn.dataset.value;
+      if (kind !== 'grade' && kind !== 'subject') return;
+      state[kind] = value;
+      renderFilterChips();
+      renderGrid();
+      const escVal = window.CSS && CSS.escape ? CSS.escape(value) : value;
+      const fresh = els.filters.querySelector(`.chip[data-filter="${kind}"][data-value="${escVal}"]`);
+      if (fresh) fresh.focus({ preventScroll: true });
+    });
+
+    els.search.addEventListener('input', () => {
+      window.clearTimeout(searchTimer);
+      searchTimer = window.setTimeout(() => {
+        state.query = els.search.value;
+        els.searchClear.hidden = els.search.value.length === 0;
+        renderGrid();
+      }, 120);
+    });
+    els.search.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && els.search.value) {
+        els.search.value = '';
+        state.query = '';
+        els.searchClear.hidden = true;
+        renderGrid();
+      }
+    });
+    els.searchClear.addEventListener('click', () => {
+      els.search.value = '';
+      state.query = '';
+      els.searchClear.hidden = true;
+      renderGrid();
+      els.search.focus();
+    });
+
+    els.sort.addEventListener('change', () => {
+      state.sort = els.sort.value;
+      renderGrid();
+    });
+
+    els.resetFilters.addEventListener('click', () => resetFilters());
+
+    els.empty.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      if (btn.dataset.action === 'go-all') setTab('all', { scroll: false });
+      if (btn.dataset.action === 'reset') resetFilters();
+    });
+
+    els.grid.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-preview]');
+      if (btn) openPreview(btn.dataset.preview, 0);
+    });
+
+    els.retry.addEventListener('click', () => window.location.reload());
+
+    // 맨 위로 버튼
+    let ticking = false;
+    window.addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        els.toTop.classList.toggle('is-visible', window.scrollY > 600);
+        ticking = false;
+      });
+    }, { passive: true });
+    els.toTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    });
+  }
+
+  /* ── SEO: ItemList 구조화 데이터 ──────────────────────────────────── */
+  function injectItemList() {
+    try {
+      const base = (data.site && data.site.url) ? data.site.url : (location.origin + location.pathname);
+      const root = document.createElement('script');
+      root.type = 'application/ld+json';
+      root.textContent = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: `${data.site.name} 무료 학습지 PDF`,
+        numberOfItems: data.materials.length,
+        itemListElement: data.materials.map((m, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: `${m.title} (${m.stage})`,
+          url: `${base}#item-${m.id}`,
+          image: new URL(m.thumb, base).href,
+        })),
+      });
+      document.head.appendChild(root);
+    } catch (err) {
+      console.warn('ItemList JSON-LD 생성 건너뜀', err);
+    }
+  }
+
+  /* ── 초기화 ───────────────────────────────────────────────────────── */
+  function applyHash() {
+    const hash = decodeURIComponent(window.location.hash || '');
+    if (!hash.startsWith('#item-')) return;
+    const id = hash.slice('#item-'.length);
+    const m = data.materials.find((x) => x.id === id);
+    if (!m) return;
+    state.tab = 'all';
+    renderTabs();
+    renderFilterChips();
+    renderGrid();
+    window.requestAnimationFrame(() => {
+      const el = document.getElementById(`item-${id}`);
+      if (el) {
+        el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
+        el.classList.add('flash');
+        window.setTimeout(() => el.classList.remove('flash'), 1800);
+      }
+    });
+  }
+
+  async function init() {
+    adMid = document.getElementById('ad-mid');
+    bindPreviewEvents();
+
+    try {
+      const res = await fetch('data/materials.json', { cache: 'no-cache' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      data = await res.json();
+
+      catMap.clear();
+      (data.categories || []).forEach((c) => catMap.set(c.id, c));
+      subjMap.clear();
+      (data.subjects || []).forEach((s) => subjMap.set(s.id, s));
+      orderMap.clear();
+      data.materials.forEach((m, i) => orderMap.set(m.id, i));
+      newestDate = data.materials.reduce((acc, m) => (m.date > acc ? m.date : acc), '');
+
+      if (els.statTotal) els.statTotal.textContent = String(data.materials.length);
+      if (els.statTabs) {
+        const usedCats = new Set(data.materials.map((m) => m.category));
+        els.statTabs.textContent = String(usedCats.size);
+      }
+
+      renderTabs();
+      renderFilterChips();
+      renderGrid();
+      injectItemList();
+      bindEvents();
+      applyHash();
+    } catch (err) {
+      console.error('자료 목록을 불러오지 못했습니다.', err);
+      if (els.loading) els.loading.remove();
+      els.grid.hidden = true;
+      els.error.hidden = false;
+      els.resultCount.textContent = '자료 목록을 불러오지 못했어요';
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

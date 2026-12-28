@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 오늘의 한 장 학습자료실 사이트맵
+     새 자료를 올릴 때 아래 lastmod 날짜를 그날 날짜(YYYY-MM-DD)로 바꿔 주세요. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://hwany92.github.io/today-study/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://hwany92.github.io/today-study/assets/og-image.jpg</image:loc>
+      <image:title>오늘의 한 장 학습자료실</image:title>
+    </image:image>
+  </url>
+</urlset>

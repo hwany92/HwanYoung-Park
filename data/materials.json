@@ -1,0 +1,275 @@
+{
+  "site": {
+    "name": "오늘의 한 장 학습자료실",
+    "handle": "welcome-park",
+    "github": "hwany92",
+    "url": "https://hwany92.github.io/today-study/",
+    "blog": "https://blog.naver.com/welcome-park",
+    "email": "welcome-park@naver.com",
+    "tagline": "예비초·초1을 위한 무료 학습지 PDF, 매일 아침 한 장",
+    "description": "예비초·초1 학부모를 위한 무료 학습지 PDF 자료실. 하루 10~15분 분량의 한글·수학 학습지 '오늘의 한 장', 대한검정회 한자 급수별 문제집, EBS 「역사가 술술」 한국사 활동지를 A4 PDF로 무료로 받아가세요.",
+    "updated": "2026-12-28"
+  },
+  "categories": [
+    {
+      "id": "today",
+      "label": "오늘의 한 장",
+      "desc": "하루 10~15분, 한글 읽기와 생활 수학을 A4 한 장으로"
+    },
+    {
+      "id": "hanja",
+      "label": "한자 급수별",
+      "desc": "대한검정회 급수별 배정한자를 퀘스트처럼 따라 쓰고 풀기"
+    },
+    {
+      "id": "ebs",
+      "label": "EBS 한국사",
+      "desc": "EBS 「역사가 술술」 76강과 함께 보는 활동지·연표·유물 자료"
+    },
+    {
+      "id": "reading",
+      "label": "국어 지문·읽기",
+      "desc": "짧은 지문과 독해 문제로 읽는 힘을 기르는 자료"
+    }
+  ],
+  "subjects": [
+    { "id": "korean", "label": "한글·읽기" },
+    { "id": "math", "label": "수학" },
+    { "id": "hanja", "label": "한자" },
+    { "id": "history", "label": "한국사" }
+  ],
+  "grades": [
+    { "id": "pre", "label": "예비초", "codes": ["pre"] },
+    { "id": "g1", "label": "초1", "codes": ["g1"] },
+    { "id": "g23", "label": "초2~3", "codes": ["g2", "g3"] },
+    { "id": "g46", "label": "초4~6", "codes": ["g4", "g5", "g6"] }
+  ],
+  "materials": [
+    {
+      "id": "today-06",
+      "category": "today",
+      "stage": "06편",
+      "title": "다람쥐의 도토리 호빵",
+      "subtitle": "짧은 글 읽기 + 겨울 오두막 간식 나누기 수학 · A4 3쪽",
+      "grade": "예비초·초1",
+      "grades": ["pre", "g1"],
+      "subjects": ["korean", "math"],
+      "date": "2026-12-28",
+      "tags": ["겨울방학", "한글 읽기", "수학", "똑같이 나누기", "시계 읽기", "칭찬 스티커"],
+      "thumb": "assets/thumbs/today-06.webp",
+      "pdf": "assets/pdf/today-06.pdf",
+      "previews": [
+        "assets/previews/today-06-p1.webp",
+        "assets/previews/today-06-p2.webp",
+        "assets/previews/today-06-p3.webp"
+      ]
+    },
+    {
+      "id": "today-05",
+      "category": "today",
+      "stage": "05편",
+      "title": "작은 펭귄의 빙판 썰매",
+      "subtitle": "짧은 글 읽기 + 겨울 숲 눈썰매장 수학 · A4 3쪽",
+      "grade": "예비초·초1",
+      "grades": ["pre", "g1"],
+      "subjects": ["korean", "math"],
+      "date": "2026-12-25",
+      "tags": ["겨울방학", "한글 읽기", "수학", "순서 수", "10 만들기", "길이 비교"],
+      "thumb": "assets/thumbs/today-05.webp",
+      "pdf": "assets/pdf/today-05.pdf",
+      "previews": [
+        "assets/previews/today-05-p1.webp",
+        "assets/previews/today-05-p2.webp",
+        "assets/previews/today-05-p3.webp"
+      ]
+    },
+    {
+      "id": "today-04",
+      "category": "today",
+      "stage": "04편",
+      "title": "눈사람의 빨간 목도리",
+      "subtitle": "짧은 글 읽기 + 겨울 장갑·모자 가게 수학 · A4 3쪽",
+      "grade": "예비초·초1",
+      "grades": ["pre", "g1"],
+      "subjects": ["korean", "math"],
+      "date": "2026-12-24",
+      "tags": ["겨울방학", "한글 읽기", "수학", "묶어 세기", "덧셈 뺄셈", "개수 비교"],
+      "thumb": "assets/thumbs/today-04.webp",
+      "pdf": "assets/pdf/today-04.pdf",
+      "previews": [
+        "assets/previews/today-04-p1.webp",
+        "assets/previews/today-04-p2.webp",
+        "assets/previews/today-04-p3.webp"
+      ]
+    },
+    {
+      "id": "today-03",
+      "category": "today",
+      "stage": "03편",
+      "title": "산타 마을의 쿠키 배달",
+      "subtitle": "짧은 글 읽기 + 크리스마스 트리 장식 수학 · A4 3쪽",
+      "grade": "예비초·초1",
+      "grades": ["pre", "g1"],
+      "subjects": ["korean", "math"],
+      "date": "2026-12-23",
+      "tags": ["크리스마스", "한글 읽기", "수학", "10 만들기", "규칙 찾기"],
+      "thumb": "assets/thumbs/today-03.webp",
+      "pdf": "assets/pdf/today-03.pdf",
+      "previews": [
+        "assets/previews/today-03-p1.webp",
+        "assets/previews/today-03-p2.webp",
+        "assets/previews/today-03-p3.webp"
+      ]
+    },
+    {
+      "id": "ebs-1",
+      "category": "ebs",
+      "stage": "1강",
+      "title": "역사가 술술 1강 · 소서노",
+      "subtitle": "두 나라를 세운 소서노 — 저학년·고학년 활동지 + 연표 + 유물 사진 6컷 · A4 6쪽",
+      "grade": "초1~초6",
+      "grades": ["g1", "g2", "g3", "g4", "g5", "g6"],
+      "subjects": ["history"],
+      "date": "2026-12-23",
+      "tags": ["EBS 역사가 술술", "한국사", "소서노", "백제", "연표", "유물 사진"],
+      "thumb": "assets/thumbs/ebs-1.webp",
+      "pdf": "assets/pdf/ebs-history-01.pdf",
+      "extras": [
+        { "label": "연표·유물 포스터", "pdf": "assets/pdf/ebs-history-timeline-poster.pdf" }
+      ],
+      "credit": "유물 사진 6컷은 Wikimedia Commons(CC0 · CC BY-SA · 공공누리 제1유형) 자료이며, 사진별 출처와 라이선스는 PDF 3쪽에 적어 두었습니다.",
+      "previews": [
+        "assets/previews/ebs-1-p1.webp",
+        "assets/previews/ebs-1-p2.webp",
+        "assets/previews/ebs-1-p3.webp",
+        "assets/previews/ebs-1-p4.webp"
+      ]
+    },
+    {
+      "id": "ebs-poster",
+      "category": "ebs",
+      "stage": "부록",
+      "title": "한국사 전체 연표 · 유물 포스터",
+      "subtitle": "벽에 붙이는 연표와 삼국 지도 + 유물 사진 갤러리 · A4 2쪽",
+      "grade": "초1~초6",
+      "grades": ["g1", "g2", "g3", "g4", "g5", "g6"],
+      "subjects": ["history"],
+      "date": "2026-12-23",
+      "tags": ["한국사 연표", "삼국 지도", "유물 사진", "벽 부착", "EBS 역사가 술술"],
+      "thumb": "assets/thumbs/ebs-poster.webp",
+      "pdf": "assets/pdf/ebs-history-timeline-poster.pdf",
+      "credit": "유물 사진은 Wikimedia Commons(CC0 · CC BY-SA · 공공누리 제1유형) 자료이며, 사진별 출처와 라이선스는 활동지 PDF 3쪽에 적어 두었습니다.",
+      "previews": [
+        "assets/previews/ebs-poster-p1.webp",
+        "assets/previews/ebs-poster-p2.webp"
+      ]
+    },
+    {
+      "id": "hanja-7-1",
+      "category": "hanja",
+      "stage": "7급 1편",
+      "title": "한자 7급 퀘스트 1편",
+      "subtitle": "대한검정회 7급 핵심 15자 — 반대 짝·몸·자연 + 미션 4종 · A4 3쪽",
+      "grade": "초1·초2",
+      "grades": ["g1", "g2"],
+      "subjects": ["hanja"],
+      "date": "2026-12-22",
+      "tags": ["한자 7급", "대한검정회", "반대 한자", "따라 쓰기", "퀘스트"],
+      "thumb": "assets/thumbs/hanja-7-1.webp",
+      "pdf": "assets/pdf/hanja-7-1.pdf",
+      "previews": [
+        "assets/previews/hanja-7-1-p1.webp",
+        "assets/previews/hanja-7-1-p2.webp",
+        "assets/previews/hanja-7-1-p3.webp"
+      ]
+    },
+    {
+      "id": "today-02",
+      "category": "today",
+      "stage": "02편",
+      "title": "붕어빵 가게의 비밀",
+      "subtitle": "짧은 글 읽기 + 간식 가게 수학 · A4 3쪽",
+      "grade": "예비초·초1",
+      "grades": ["pre", "g1"],
+      "subjects": ["korean", "math"],
+      "date": "2026-12-22",
+      "tags": ["겨울방학", "한글 읽기", "수학", "덧셈 뺄셈"],
+      "thumb": "assets/thumbs/today-02.webp",
+      "pdf": "assets/pdf/today-02.pdf",
+      "previews": [
+        "assets/previews/today-02-p1.webp",
+        "assets/previews/today-02-p2.webp",
+        "assets/previews/today-02-p3.webp"
+      ]
+    },
+    {
+      "id": "hanja-8",
+      "category": "hanja",
+      "stage": "8급",
+      "title": "한자 8급 퀘스트",
+      "subtitle": "대한검정회 8급 배정한자 30자 — QUEST 01·02 + 따라 쓰기 · A4 3쪽",
+      "grade": "예비초·초1",
+      "grades": ["pre", "g1"],
+      "subjects": ["hanja"],
+      "date": "2026-12-21",
+      "tags": ["한자 8급", "대한검정회", "30자", "요일 한자", "퀘스트"],
+      "thumb": "assets/thumbs/hanja-8.webp",
+      "pdf": "assets/pdf/hanja-8.pdf",
+      "extras": [
+        { "label": "문제편", "pdf": "assets/pdf/hanja-8-problems.pdf" },
+        { "label": "정답지", "pdf": "assets/pdf/hanja-8-answers.pdf" }
+      ],
+      "previews": [
+        "assets/previews/hanja-8-p1.webp",
+        "assets/previews/hanja-8-p2.webp",
+        "assets/previews/hanja-8-p3.webp"
+      ]
+    },
+    {
+      "id": "today-01",
+      "category": "today",
+      "stage": "01편",
+      "title": "눈사람 마을의 비밀",
+      "subtitle": "짧은 글 읽기 + 생활 속 수학 · A4 3쪽",
+      "grade": "예비초·초1",
+      "grades": ["pre", "g1"],
+      "subjects": ["korean", "math"],
+      "date": "2026-12-21",
+      "tags": ["겨울방학", "한글 읽기", "수학", "삽화 읽기", "칭찬 스티커"],
+      "thumb": "assets/thumbs/today-01.webp",
+      "pdf": "assets/pdf/today-01.pdf",
+      "extras": [
+        { "label": "문제편", "pdf": "assets/pdf/today-01-problems.pdf" },
+        { "label": "정답지", "pdf": "assets/pdf/today-01-answers.pdf" }
+      ],
+      "previews": [
+        "assets/previews/today-01-p1.webp",
+        "assets/previews/today-01-p2.webp",
+        "assets/previews/today-01-p3.webp"
+      ]
+    },
+    {
+      "id": "hanja-9",
+      "category": "hanja",
+      "stage": "9급 입문",
+      "title": "한자 9급 입문 학습지",
+      "subtitle": "8급 배정한자 30자 따라 쓰기 + 확인 문제 20문항 · A4 6쪽",
+      "grade": "예비초·초1",
+      "grades": ["pre", "g1"],
+      "subjects": ["hanja"],
+      "date": "2026-12-20",
+      "tags": ["한자 입문", "대한검정회", "30자", "따라 쓰기", "확인 문제"],
+      "thumb": "assets/thumbs/hanja-9.webp",
+      "pdf": "assets/pdf/hanja-9.pdf",
+      "extras": [
+        { "label": "문제편", "pdf": "assets/pdf/hanja-9-problems.pdf" },
+        { "label": "정답지", "pdf": "assets/pdf/hanja-9-answers.pdf" }
+      ],
+      "previews": [
+        "assets/previews/hanja-9-p1.webp",
+        "assets/previews/hanja-9-p2.webp",
+        "assets/previews/hanja-9-p3.webp"
+      ]
+    }
+  ]
+}

@@ -387,7 +387,8 @@ input, select { font: inherit; }
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 
-.card-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 12px; }
+.card-cta { display: flex; flex-direction: column; gap: 6px; margin-top: auto; padding-top: 12px; }
+.card-actions { display: flex; gap: 6px; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   height: 38px; padding: 0 12px; border-radius: 16px;
@@ -399,6 +400,14 @@ input, select { font: inherit; }
   flex: 1; background: var(--brand); color: #fff;
   box-shadow: 0 4px 10px rgba(45, 156, 219, .26);
 }
+.btn-play {
+  width: 100%;
+  background: var(--sun); color: var(--sun-ink); font-weight: 800;
+  box-shadow: 0 4px 10px rgba(245, 184, 0, .30);
+}
+.btn.btn-play { height: 44px; padding: 0 12px; font-size: 13.5px; }
+.btn-play:hover { background: #FFE066; }
+.btn-play svg { width: 14px; height: 14px; flex: none; }
 .btn-pdf:hover { background: var(--brand-strong); }
 .btn-dl {
   flex: none; width: 38px; height: 38px; padding: 0;
@@ -472,6 +481,40 @@ input, select { font: inherit; }
 .ad-slot-top { margin-top: 0; }
 .ad-slot-mid { grid-column: 1 / -1; margin: 4px 0; }
 .ad-slot-bottom { margin-top: 22px; }
+
+/* 이미지 배너형 슬롯 — 배너 자체에 라운드·테두리가 있어 감싸는 박스는 두지 않는다 */
+.ad-slot-banner {
+  padding: 0; border: 0; border-radius: 0; background: none;
+  text-align: left; font-size: 11px; line-height: 1.4;
+}
+.ad-slot-banner:not(:empty)::before {
+  margin: 0 0 6px 4px;
+  font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #9AB0C4;
+}
+/* 목록 사이(#ad-mid)는 6번째 카드 뒤 빈 칸에 2칸 폭 카드로 들어가 그리드에 구멍이 생기지 않게 한다 */
+.ad-slot-mid.ad-slot-banner { grid-column: span 2; align-self: center; margin: 2px 0; }
+.ad-slot-bottom.ad-slot-banner { margin-bottom: 0; }
+/* JS가 6번째 카드 뒤로 옮기기 전(그리드 밖 대기 위치)이나 보여 줄 카드가 4개 이하일 때는 감춘다 */
+#ad-mid { display: none; }
+.card-grid > #ad-mid { display: block; }
+
+.ad-banner {
+  display: block; border-radius: 18px; text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ad-banner picture { display: block; }
+.ad-banner img {
+  width: 100%; height: auto; border-radius: 18px;
+  filter: drop-shadow(0 8px 18px rgba(30, 136, 229, .10));
+  transition: transform .2s ease, filter .2s ease;
+}
+.ad-banner:hover img { transform: translateY(-2px); filter: drop-shadow(0 12px 24px rgba(30, 136, 229, .20)); }
+
+/* 하단 슬롯은 PC에서 가로형(5:1), 모바일에서 카드형(3:2) — 로딩 전에도 자리 높이를 잡아 둔다 */
+.ad-slot-bottom .ad-banner img { aspect-ratio: 5 / 1; }
+@media (max-width: 639px) {
+  .ad-slot-bottom .ad-banner img { aspect-ratio: 3 / 2; }
+}
 
 /* ── 푸터 ─────────────────────────────────────────────────────────────── */
 .site-footer {
@@ -618,6 +661,8 @@ input, select { font: inherit; }
 .pv-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .btn-lg { height: 44px; padding: 0 18px; border-radius: 16px; font-size: 14.5px; }
 .pv-actions .btn-pdf { flex: 1 1 190px; }
+.pv-actions .btn-play { flex: 1 1 190px; }
+.pv-actions .btn-play svg { width: 16px; height: 16px; }
 .btn-ghost {
   height: 44px; padding: 0 14px; border-radius: 16px;
   background: var(--surface-2); border: 1px solid var(--line-strong); color: var(--ink);
@@ -666,7 +711,7 @@ input, select { font: inherit; }
   .card-body { padding: 14px; }
   .card-title { font-size: 16.5px; }
   .card-desc { font-size: 13px; }
-  .card-actions { padding-top: 14px; }
+  .card-cta { padding-top: 14px; }
   .btn { height: 40px; font-size: 14px; }
   .btn-dl { width: 40px; height: 40px; }
 }

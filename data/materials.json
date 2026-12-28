@@ -58,6 +58,7 @@
       "tags": ["겨울방학", "한글 읽기", "수학", "똑같이 나누기", "시계 읽기", "칭찬 스티커"],
       "thumb": "assets/thumbs/today-06.webp",
       "pdf": "assets/pdf/today-06.pdf",
+      "play": "play/today-06.html",
       "previews": [
         "assets/previews/today-06-p1.webp",
         "assets/previews/today-06-p2.webp",

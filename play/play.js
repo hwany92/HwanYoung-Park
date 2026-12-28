@@ -1,0 +1,1056 @@
+/* ==========================================================================
+   오늘의 한 장 — 바로 풀기 (play.js)
+   - today-06.html 안의 <script id="play-data" type="application/json"> 데이터만
+     갈아끼우면 07편부터도 같은 엔진으로 바로 푼다.
+   - 객관식·단답·따라 쓰기(canvas)·시계 읽기 자동 채점, 별 7개 모으기,
+     접혀 있는 도움 영상(유튜브 nocookie 임베드) 렌더링.
+   ========================================================================== */
+(() => {
+  'use strict';
+
+  const dataEl = document.getElementById('play-data');
+  if (!dataEl) return;
+
+  let DATA;
+  try {
+    DATA = JSON.parse(dataEl.textContent);
+  } catch (err) {
+    console.error('play-data JSON을 읽지 못했습니다.', err);
+    return;
+  }
+
+  const qMap = new Map();
+  (DATA.sections || []).forEach((section) => {
+    (section.questions || []).forEach((q) => qMap.set(q.id, q));
+  });
+  const TOTAL = Number(DATA.totalStars) || qMap.size;
+
+  const STORAGE_KEY = `todayStudy:play:${DATA.id || 'sheet'}`;
+  const state = {
+    solved: [],
+    attempts: {},
+    completed: false,
+    pen: { color: '#1B2B3F', eraser: false },
+  };
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const esc = (value = '') => String(value).replace(/[&<>"']/g, (c) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+  const reduced = () => Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  const sectionsEl = $('#play-sections');
+  const starCountEl = $('#star-count');
+  const starCounterEl = $('#star-counter');
+  const progressFill = $('#progress-fill');
+  const progressBar = $('#progress-bar');
+  const starSlots = $$('#star-board .star-slot');
+  const starNote = $('#star-board-note');
+  const celebrationEl = $('#celebration');
+  const finaleDetails = $('#finale-details');
+  const finaleLockMsg = $('#finale-lock-msg');
+  const confettiLayer = $('#confetti-layer');
+
+  let confettiTimer = 0;
+  let resetTimer = 0;
+  const resetHtml = new Map();
+  const resetBtns = $$('.js-reset');
+  resetBtns.forEach((b) => resetHtml.set(b, b.innerHTML));
+
+  /* ── 그림 조각 SVG ──────────────────────────────────────────────────── */
+  const BUN_SVG = `<svg class="ico-bun" viewBox="0 0 48 48" aria-hidden="true">
+    <path d="M18 12c-1.7-1.7.4-3 .1-4.6M28.5 12c-1.7-1.7.4-3 .1-4.6" fill="none" stroke="#9FB6CC" stroke-width="2" stroke-linecap="round"/>
+    <path d="M7 32.2C7 21.6 14.6 14 24 14s17 7.6 17 18.2c0 2.5-2 4.3-4.4 4.3H11.4C9 36.5 7 34.7 7 32.2z" fill="#D9A15E"/>
+    <path d="M13.5 25.5c1.6-4.6 5-7.6 9-8.7" fill="none" stroke="#F6DCB4" stroke-width="2.8" stroke-linecap="round" opacity=".85"/>
+    <path d="M8.2 33.4c3.8 1.5 9.6 2.4 15.8 2.4s12-.9 15.8-2.4c-.3 1.9-2 3.1-4.2 3.1H12.4c-2.2 0-3.9-1.2-4.2-3.1z" fill="#EFD0A0"/>
+  </svg>`;
+
+  const ACORN_SVG = `<svg class="ico-acorn" viewBox="0 0 48 48" aria-hidden="true">
+    <path d="M24 16c-7.4 0-11 5.8-11 11.6C13 35 18 42 24 42s11-7 11-14.4C35 21.8 31.4 16 24 16z" fill="#C98B4B"/>
+    <path d="M24 42c-2.4 0-4.8-1.5-6.8-4.3 2 .8 4.3 1.2 6.8 1.2s4.8-.4 6.8-1.2C28.8 40.5 26.4 42 24 42z" fill="#B27439"/>
+    <path d="M10 20.4c0-5.8 6.3-9.4 14-9.4s14 3.6 14 9.4c0 1.8-1.4 2.9-3.2 2.9H13.2C11.4 23.3 10 22.2 10 20.4z" fill="#8A5A2B"/>
+    <path d="M24 11c0-3.1 1-5.3 3-6.7" fill="none" stroke="#8A5A2B" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M20.2 31.2c.6-3 2-5 3.6-6.5" fill="none" stroke="#E7B679" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>
+  </svg>`;
+
+  const CHEVRON_SVG = '<svg class="video-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+
+  /* ── 데이터 조회 · 저장 ─────────────────────────────────────────────── */
+  function getQuestion(qid) {
+    return qMap.get(qid) || null;
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ solved: state.solved }));
+    } catch (_) { /* 저장소를 못 쓰는 환경이어도 풀이는 계속된다 */ }
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.solved)) {
+        return Array.from(new Set(parsed.solved.filter((id) => qMap.has(id))));
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  /* ── 시계 SVG ───────────────────────────────────────────────────────── */
+  function clockSvg(hour, minute, label) {
+    const cx = 100;
+    const cy = 100;
+    let ticks = '';
+    for (let i = 0; i < 60; i += 1) {
+      const rad = ((i * 6) - 90) * Math.PI / 180;
+      const isHour = i % 5 === 0;
+      const r1 = isHour ? (i % 15 === 0 ? 77 : 81) : 84;
+      const r2 = 88;
+      const x1 = (cx + r1 * Math.cos(rad)).toFixed(2);
+      const y1 = (cy + r1 * Math.sin(rad)).toFixed(2);
+      const x2 = (cx + r2 * Math.cos(rad)).toFixed(2);
+      const y2 = (cy + r2 * Math.sin(rad)).toFixed(2);
+      ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${isHour ? '#1B2B3F' : '#A6BBD0'}" stroke-width="${isHour ? 3.2 : 1.6}" stroke-linecap="round"/>`;
+    }
+    let nums = '';
+    for (let n = 1; n <= 12; n += 1) {
+      const rad = ((n * 30) - 90) * Math.PI / 180;
+      const x = (cx + 63 * Math.cos(rad)).toFixed(2);
+      const y = (cy + 63 * Math.sin(rad)).toFixed(2);
+      nums += `<text x="${x}" y="${y}" dy="0.35em" text-anchor="middle" font-size="19" font-weight="800" fill="#1B2B3F">${n}</text>`;
+    }
+    const hourDeg = (((hour % 12) + (minute / 60)) * 30) - 90;
+    const minDeg = (minute * 6) - 90;
+    const hRad = hourDeg * Math.PI / 180;
+    const mRad = minDeg * Math.PI / 180;
+    const hx = (cx + 38 * Math.cos(hRad)).toFixed(2);
+    const hy = (cy + 38 * Math.sin(hRad)).toFixed(2);
+    const mx = (cx + 52 * Math.cos(mRad)).toFixed(2);
+    const my = (cy + 52 * Math.sin(mRad)).toFixed(2);
+    return `<svg class="clock-svg" viewBox="0 0 200 200" role="img" aria-label="${esc(label)}">
+      <circle cx="100" cy="100" r="94" fill="#FFFFFF" stroke="#1B2B3F" stroke-width="5"/>
+      <circle cx="100" cy="100" r="85" fill="none" stroke="#E3EEF9" stroke-width="2"/>
+      ${ticks}
+      ${nums}
+      <line x1="100" y1="100" x2="${mx}" y2="${my}" stroke="#2D6E9E" stroke-width="6" stroke-linecap="round"/>
+      <line x1="100" y1="100" x2="${hx}" y2="${hy}" stroke="#1B2B3F" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="100" cy="100" r="6.5" fill="#FFD93D" stroke="#1B2B3F" stroke-width="2.5"/>
+    </svg>`;
+  }
+
+  /* ── 수학 그림 ──────────────────────────────────────────────────────── */
+  function bunRow(n) {
+    return Array.from({ length: n }, () => BUN_SVG).join('');
+  }
+  function acornRow(n) {
+    return Array.from({ length: n }, () => ACORN_SVG).join('');
+  }
+
+  function renderVisual(v) {
+    if (!v) return '';
+    if (v.type === 'share') {
+      const squirrels = Array.from({ length: v.squirrels || 2 }, () => '<span aria-hidden="true">🐿️</span>').join('');
+      return `<div class="visual">
+        <div class="share-scene" role="img" aria-label="다람쥐 ${v.squirrels || 2}마리와 호빵 ${v.buns || 0}개">
+          <div class="share-group"><div class="squirrel-pair">${squirrels}</div></div>
+          <div class="share-divider" aria-hidden="true"></div>
+          <div class="share-group"><div class="item-row">${bunRow(v.buns || 0)}</div></div>
+        </div>
+      </div>`;
+    }
+    if (v.type === 'add') {
+      return `<div class="visual">
+        <div class="add-scene" role="img" aria-label="호빵 ${v.a}개 더하기 호빵 ${v.b}개">
+          <div class="item-row">${bunRow(v.a || 0)}</div>
+          <span class="plus-sign" aria-hidden="true">+</span>
+          <div class="item-row">${bunRow(v.b || 0)}</div>
+        </div>
+      </div>`;
+    }
+    if (v.type === 'compare') {
+      return `<div class="visual">
+        <div class="compare-scene" role="img" aria-label="호빵 ${v.buns}개와 도토리 ${v.acorns}개">
+          <div class="compare-row"><span class="compare-label" aria-hidden="true">호빵</span><div class="item-row">${bunRow(v.buns || 0)}</div></div>
+          <div class="compare-row"><span class="compare-label" aria-hidden="true">도토리</span><div class="item-row">${acornRow(v.acorns || 0)}</div></div>
+        </div>
+      </div>`;
+    }
+    return '';
+  }
+
+  /* ── 문제 HTML ──────────────────────────────────────────────────────── */
+  function questionBodyHtml(q) {
+    if (q.type === 'choice') {
+      const numeric = Boolean(q.visual);
+      const circled = ['①', '②', '③', '④', '⑤'];
+      let html = '';
+      if (q.guide) html += `<div class="q-guide"><span class="badge-mini">보기</span><span>${esc(q.guide)}</span></div>`;
+      if (q.visual) html += renderVisual(q.visual);
+      html += `<div class="choice-list${numeric ? ' is-num' : ''}" role="group" aria-label="보기 고르기">
+        ${q.choices.map((c, i) => `<button class="choice" type="button" data-qid="${esc(q.id)}" data-choice="${i}">
+          ${numeric ? '' : `<span class="choice-mark" aria-hidden="true">${circled[i] || (i + 1)}</span>`}
+          <span class="choice-text">${esc(c)}</span>
+        </button>`).join('')}
+      </div>`;
+      return html;
+    }
+
+    if (q.type === 'text') {
+      return `${q.example ? `<div class="q-example"><span class="badge-mini">보기</span><span>${esc(q.example)}</span></div>` : ''}
+        <p class="q-subq">${esc(q.question || '')}</p>
+        <form class="text-answer" data-qid="${esc(q.id)}" novalidate>
+          <label class="answer-label" for="in-${esc(q.id)}">답</label>
+          <input class="answer-input" id="in-${esc(q.id)}" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${esc(q.placeholder || '답을 써 보세요')}">
+          <button class="btn-check" type="submit">정답 확인</button>
+        </form>`;
+    }
+
+    if (q.type === 'trace') {
+      const swatches = [
+        ['#1B2B3F', '진한 남색 펜'],
+        ['#2D9CDB', '하늘색 펜'],
+        ['#E07A2F', '주황색 펜'],
+      ].map(([color, label]) => {
+        const active = state.pen.color === color && !state.pen.eraser;
+        return `<button class="swatch${active ? ' is-active' : ''}" type="button" data-color="${color}" style="--sw:${color}" aria-label="${label}" aria-pressed="${active}"></button>`;
+      }).join('');
+
+      const words = (q.words || []).map((w, wi) => {
+        const wordText = esc(w.text);
+        const letters = (w.letters || []).map((ch, li) => `<button class="letter" type="button" data-word="${wi}" data-letter="${li}" aria-pressed="false" aria-label="${wordText}의 ${esc(ch)}"><span class="letter-char">${esc(ch)}</span><span class="letter-ring" aria-hidden="true"></span></button>`).join('');
+        return `<div class="trace-word" data-word="${wi}">
+          <div class="trace-meta">
+            <span class="word-label">${wordText}</span>
+            <button class="trace-clear" type="button" data-clear-word="${wi}" aria-label="${wordText} 따라 쓰기 지우기">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l10-10a1 1 0 0 1 1.4 0l7.2 7.2a1 1 0 0 1 0 1.4L14 21"/><path d="M22 21H7"/><path d="m5 14 6-6"/></svg>
+              지우기
+            </button>
+          </div>
+          <div class="trace-pad">
+            <svg class="trace-guide" viewBox="0 0 1200 320" aria-hidden="true">
+              <text x="250" y="212" text-anchor="middle" font-size="146" fill="#D6E2EF">${wordText}</text>
+              <text x="870" y="212" text-anchor="middle" font-size="146" fill="none" stroke="#D6E2EF" stroke-width="2.5" stroke-dasharray="8 8">${wordText}</text>
+            </svg>
+            <canvas class="trace-canvas" data-word="${wi}" width="1200" height="320" aria-label="${wordText} 따라 쓰기 칸"></canvas>
+          </div>
+          <div class="bearing-row" role="group" aria-label="${wordText}에서 받침이 있는 글자에 동그라미 하기">
+            <span class="bearing-label">받침 글자에 ○표</span>
+            ${letters}
+          </div>
+        </div>`;
+      }).join('');
+
+      return `${q.guide ? `<div class="q-guide"><span class="badge-mini">보기</span><span>${esc(q.guide)}</span></div>` : ''}
+        <div class="trace-toolbar" role="group" aria-label="따라 쓰기 도구">
+          <span class="toolbar-label">색</span>
+          ${swatches}
+          <button class="tool-btn${state.pen.eraser ? ' is-active' : ''}" type="button" data-tool="eraser" aria-pressed="${state.pen.eraser}">🧽 지우개</button>
+        </div>
+        <div class="trace-words">${words}</div>
+        <div class="check-row"><button class="btn-check" type="button" data-check="${esc(q.id)}">확인</button></div>`;
+    }
+
+    if (q.type === 'clock') {
+      const guide = q.guide ? `<div class="q-guide"><span class="badge-mini">보기</span><span>${esc(q.guide)}</span></div>` : '';
+      const blocks = (q.clocks || []).map((c, ci) => `<div class="clock-block" data-clock="${ci}">
+        <div class="clock-wrap">
+          <span class="clock-label" aria-hidden="true">${esc(c.label)}</span>
+          ${clockSvg(c.hour, c.minute, `${ci + 1}번째 시계`)}
+        </div>
+        <div class="choice-list is-num" role="group" aria-label="${esc(c.label)}번 시계가 가리키는 시각">
+          ${(c.choices || []).map((t, i) => `<button class="choice" type="button" data-qid="${esc(q.id)}" data-clock="${ci}" data-choice="${i}" aria-pressed="false">${esc(t)}</button>`).join('')}
+        </div>
+      </div>`).join('');
+      return `${guide}
+        <div class="clock-grid">${blocks}</div>
+        <div class="check-row"><button class="btn-check" type="button" data-check="${esc(q.id)}">확인</button></div>`;
+    }
+
+    return '';
+  }
+
+  function questionCardHtml(q) {
+    const hint = q.hint
+      ? `<div class="q-hint" id="hint-${esc(q.id)}" hidden><strong>💡 힌트</strong>${esc(q.hint)}</div>`
+      : '';
+    const hintBtn = q.hint
+      ? `<button class="hint-btn" type="button" data-hint="${esc(q.id)}" aria-expanded="false" aria-controls="hint-${esc(q.id)}">💡 힌트</button>`
+      : '';
+    return `<article class="q-card" id="q-${esc(q.id)}" data-qid="${esc(q.id)}" data-type="${esc(q.type)}" aria-labelledby="qp-${esc(q.id)}">
+      <div class="q-head">
+        <span class="q-num" aria-hidden="true">${esc(String(q.number))}</span>
+        <h3 class="q-prompt" id="qp-${esc(q.id)}">${esc(q.prompt)}</h3>
+        <span class="q-star" aria-label="아직 모은 별이 아니에요" title="다 풀면 색칠!">☆</span>
+      </div>
+      ${questionBodyHtml(q)}
+      <div class="q-foot">
+        ${hintBtn}
+        <div class="q-feedback" id="fb-${esc(q.id)}" role="status" aria-live="polite"></div>
+      </div>
+      ${hint}
+    </article>`;
+  }
+
+  function readingHtml(r) {
+    const figure = r.image
+      ? `<figure class="reading-figure">
+          <img src="${esc(r.image)}"${r.imageSmall ? ` srcset="${esc(r.imageSmall)} 480w, ${esc(r.image)} 900w" sizes="(min-width: 720px) 236px, 200px"` : ''} width="900" height="900" alt="${esc(r.imageAlt || '')}" decoding="async">
+        </figure>`
+      : '';
+    return `<div class="reading-card">
+      <div class="reading-body">
+        <span class="reading-label">${esc(r.label || '짧은 글')}</span>
+        <div class="reading-text">${(r.lines || []).map((line) => `<p>${esc(line)}</p>`).join('')}</div>
+      </div>
+      ${figure}
+    </div>`;
+  }
+
+  function sectionHtml(section) {
+    return `<section class="quest-section" id="section-${esc(section.id)}" data-section="${esc(section.id)}" aria-labelledby="sec-${esc(section.id)}-title">
+      <div class="section-head">
+        <div class="section-meta">
+          <span class="section-quest">${esc(section.quest || '')}</span>
+          <span class="section-label">${esc(section.label || '')}</span>
+        </div>
+        <h2 class="section-title" id="sec-${esc(section.id)}-title">${esc(section.title || '')}</h2>
+      </div>
+      ${section.reading ? readingHtml(section.reading) : ''}
+      ${(section.questions || []).map(questionCardHtml).join('')}
+    </section>`;
+  }
+
+  /* ── 영상 카드 ──────────────────────────────────────────────────────── */
+  function videoItemHtml(v) {
+    const id = String(v.id || '').replace(/[^A-Za-z0-9_-]/g, '');
+    if (!id) return '';
+    const src = `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&hl=ko`;
+    return `<div class="video-item">
+      ${v.note ? `<p class="video-note">${esc(v.note)}</p>` : ''}
+      <div class="video-frame">
+        <iframe data-src="${src}" title="${esc(v.title)}" loading="lazy"
+          allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+          referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+      <div class="video-meta">
+        <span><strong>${esc(v.title)}</strong> · ${esc(v.channel || '')}${v.duration ? ` · ${esc(v.duration)}` : ''}</span>
+        <a class="video-link" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">유튜브에서 보기 ↗</a>
+      </div>
+    </div>`;
+  }
+
+  function videoFoldHtml(v) {
+    return `<details class="video-fold">
+      <summary>
+        <span class="video-sum-icon" aria-hidden="true">📺</span>
+        <span class="video-sum-text">${esc(v.label || '도움 영상 보기')}</span>
+        <span class="video-dur">${esc(v.duration || '영상')}</span>
+        ${CHEVRON_SVG}
+      </summary>
+      <div class="video-body">${videoItemHtml(v)}</div>
+    </details>`;
+  }
+
+  function renderFinaleVideos() {
+    const wrap = $('#finale-videos');
+    const list = DATA.finaleVideos || [];
+    if (!wrap) return;
+    if (!list.length) {
+      const finale = $('#finale');
+      if (finale) finale.hidden = true;
+      return;
+    }
+    wrap.innerHTML = list.map(videoItemHtml).join('');
+  }
+
+  /* 접었을 때는 iframe을 비워 두고, 펼칠 때만 불러온다 (영상 자동 로드 방지) */
+  document.addEventListener('toggle', (e) => {
+    const det = e.target;
+    if (!det || det.tagName !== 'DETAILS' || !det.classList.contains('video-fold')) return;
+    const frames = det.querySelectorAll('iframe[data-src]');
+    if (det.open) {
+      frames.forEach((f) => { if (!f.getAttribute('src')) f.setAttribute('src', f.dataset.src); });
+    } else {
+      frames.forEach((f) => f.removeAttribute('src'));
+    }
+  }, true);
+
+  /* ── 피드백·힌트 ────────────────────────────────────────────────────── */
+  function feedback(qid, msg, kind) {
+    const fb = document.getElementById(`fb-${qid}`);
+    if (!fb) return;
+    fb.textContent = msg || '';
+    fb.className = `q-feedback${msg && kind ? ` is-${kind}` : ''}`;
+  }
+
+  function revealHint(qid, forceOpen) {
+    const card = document.getElementById(`q-${qid}`);
+    if (!card) return;
+    const hint = card.querySelector('.q-hint');
+    const btn = card.querySelector('.hint-btn');
+    if (!hint) return;
+    if (!hint.hidden && !forceOpen) return;
+    hint.hidden = false;
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+  }
+
+  function toggleHint(qid) {
+    const card = document.getElementById(`q-${qid}`);
+    if (!card) return;
+    const hint = card.querySelector('.q-hint');
+    const btn = card.querySelector('.hint-btn');
+    if (!hint) return;
+    const open = hint.hidden;
+    hint.hidden = !open;
+    if (btn) btn.setAttribute('aria-expanded', String(open));
+  }
+
+  function hideHint(qid) {
+    const card = document.getElementById(`q-${qid}`);
+    if (!card) return;
+    const hint = card.querySelector('.q-hint');
+    const btn = card.querySelector('.hint-btn');
+    if (hint) hint.hidden = true;
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+
+  function registerWrong(qid) {
+    state.attempts[qid] = (state.attempts[qid] || 0) + 1;
+  }
+
+  /* ── 채점 ───────────────────────────────────────────────────────────── */
+  function solveQuestion(qid) {
+    if (state.solved.includes(qid)) return;
+    const q = getQuestion(qid);
+    if (!q) return;
+    state.solved.push(qid);
+    saveState();
+
+    const card = document.getElementById(`q-${qid}`);
+    if (card) {
+      card.classList.add('is-solved');
+      const star = card.querySelector('.q-star');
+      if (star) {
+        star.textContent = '★';
+        star.setAttribute('aria-label', '별을 모았어요');
+      }
+      const hintBtn = card.querySelector('.hint-btn');
+      if (hintBtn) hintBtn.hidden = true;
+      hideHint(qid);
+    }
+    feedback(qid, q.success || '참 잘했어요! 별을 하나 모았어요.', 'ok');
+    updateProgress(true);
+
+    if (state.solved.length >= TOTAL && !state.completed) {
+      state.completed = true;
+      showCelebration({ confetti: true, scroll: true });
+    }
+  }
+
+  function handleChoiceClick(btn) {
+    const qid = btn.dataset.qid;
+    const q = getQuestion(qid);
+    const card = btn.closest('.q-card');
+    if (!q || !card || state.solved.includes(qid)) return;
+
+    if (q.type === 'clock') {
+      const block = btn.closest('.clock-block');
+      if (!block) return;
+      block.querySelectorAll('.choice').forEach((b) => {
+        b.classList.remove('is-selected', 'is-wrong');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      btn.classList.add('is-selected');
+      btn.setAttribute('aria-pressed', 'true');
+      feedback(qid, '', null);
+      return;
+    }
+
+    const idx = Number(btn.dataset.choice);
+    if (idx === Number(q.answer)) {
+      card.querySelectorAll('.choice').forEach((b) => {
+        b.disabled = true;
+        b.classList.remove('is-wrong');
+        if (Number(b.dataset.choice) === Number(q.answer)) b.classList.add('is-correct');
+      });
+      solveQuestion(qid);
+    } else {
+      registerWrong(qid);
+      btn.classList.remove('is-wrong');
+      void btn.offsetWidth;
+      btn.classList.add('is-wrong');
+      window.setTimeout(() => btn.classList.remove('is-wrong'), 750);
+      feedback(qid, '아직이에요. 다시 한번 생각해 보고 골라 보세요.', 'retry');
+      if (state.attempts[qid] >= 2) revealHint(qid);
+    }
+  }
+
+  function normalizeAnswer(text) {
+    return String(text || '').replace(/\s+/g, '').replace(/[.,!?~·'"“”‘’()]/g, '').toLowerCase();
+  }
+
+  function checkTextAnswer(form) {
+    const qid = form.dataset.qid;
+    const q = getQuestion(qid);
+    const card = form.closest('.q-card');
+    if (!q || !card || state.solved.includes(qid)) return;
+    const input = form.querySelector('.answer-input');
+    if (!input) return;
+    const value = input.value.trim();
+    if (!value) {
+      feedback(qid, '답을 먼저 써 보세요.', 'retry');
+      input.focus();
+      return;
+    }
+    const ok = (q.answers || []).some((a) => normalizeAnswer(a) === normalizeAnswer(value));
+    if (ok) {
+      input.classList.remove('is-wrong');
+      input.classList.add('is-correct');
+      input.readOnly = true;
+      const btn = form.querySelector('.btn-check');
+      if (btn) { btn.disabled = true; btn.textContent = '정답!'; }
+      solveQuestion(qid);
+    } else {
+      registerWrong(qid);
+      input.classList.remove('is-wrong');
+      void input.offsetWidth;
+      input.classList.add('is-wrong');
+      window.setTimeout(() => input.classList.remove('is-wrong'), 750);
+      feedback(qid, '아직이에요. 글을 다시 읽어 보고 찾아서 써 보세요.', 'retry');
+      if (state.attempts[qid] >= 2) revealHint(qid);
+      input.focus();
+      input.select();
+    }
+  }
+
+  function toggleLetter(btn) {
+    const wordEl = btn.closest('.trace-word');
+    const card = btn.closest('.q-card');
+    if (!wordEl || !card || state.solved.includes(card.dataset.qid)) return;
+    const pressed = btn.getAttribute('aria-pressed') === 'true';
+    btn.setAttribute('aria-pressed', String(!pressed));
+    btn.classList.toggle('is-marked', !pressed);
+    wordEl.classList.remove('is-wrong-row', 'is-ok-row');
+  }
+
+  function checkTrace(qid) {
+    const q = getQuestion(qid);
+    const card = document.getElementById(`q-${qid}`);
+    if (!q || !card || state.solved.includes(qid)) return;
+    const wordEls = $$('.trace-word', card);
+    const wrongIdx = [];
+    wordEls.forEach((wEl, wi) => {
+      const word = (q.words || [])[wi];
+      if (!word) return;
+      const btns = $$('.letter', wEl);
+      let rowOk = true;
+      btns.forEach((b, li) => {
+        const pressed = b.getAttribute('aria-pressed') === 'true';
+        const should = (word.bearing || []).includes(li);
+        if (pressed !== should) rowOk = false;
+      });
+      wEl.classList.remove('is-wrong-row', 'is-ok-row');
+      if (rowOk) wEl.classList.add('is-ok-row');
+      else wrongIdx.push(wi);
+    });
+
+    if (wrongIdx.length === 0) {
+      wordEls.forEach((wEl, wi) => {
+        const word = (q.words || [])[wi];
+        $$('.letter', wEl).forEach((b) => {
+          const li = Number(b.dataset.letter);
+          b.disabled = true;
+          b.classList.remove('is-marked');
+          b.classList.add('is-correct-letter');
+          b.setAttribute('aria-pressed', String((word.bearing || []).includes(li)));
+        });
+        wEl.classList.remove('is-wrong-row');
+      });
+      const checkBtn = card.querySelector(`[data-check="${qid}"]`);
+      if (checkBtn) checkBtn.disabled = true;
+      solveQuestion(qid);
+    } else {
+      registerWrong(qid);
+      wrongIdx.forEach((wi) => {
+        const wEl = wordEls[wi];
+        if (!wEl) return;
+        wEl.classList.remove('is-wrong-row');
+        void wEl.offsetWidth;
+        wEl.classList.add('is-wrong-row');
+      });
+      window.setTimeout(() => wordEls.forEach((w) => w.classList.remove('is-wrong-row')), 850);
+      const names = wrongIdx.map((wi) => `'${(q.words || [])[wi].text}'`).join(', ');
+      feedback(qid, `아직이에요. ${names} 낱말을 다시 살펴보세요. 받침이 있는 글자에만 동그라미를 해요.`, 'retry');
+      if (state.attempts[qid] >= 2) revealHint(qid);
+    }
+  }
+
+  function checkClock(qid) {
+    const q = getQuestion(qid);
+    const card = document.getElementById(`q-${qid}`);
+    if (!q || !card || state.solved.includes(qid)) return;
+    const blocks = $$('.clock-block', card);
+    const chosen = blocks.map((b) => b.querySelector('.choice.is-selected'));
+    if (chosen.some((c) => !c)) {
+      feedback(qid, '두 시계 모두 답을 골라 주세요.', 'retry');
+      return;
+    }
+    const wrongIdx = [];
+    blocks.forEach((b, i) => {
+      const idx = Number(chosen[i].dataset.choice);
+      if (!q.clocks[i] || idx !== Number(q.clocks[i].answer)) wrongIdx.push(i);
+    });
+
+    if (wrongIdx.length === 0) {
+      blocks.forEach((b, i) => {
+        $$('.choice', b).forEach((btn) => {
+          btn.disabled = true;
+          btn.classList.remove('is-wrong');
+          if (Number(btn.dataset.choice) === Number(q.clocks[i].answer)) {
+            btn.classList.add('is-correct');
+            btn.classList.remove('is-selected');
+          }
+        });
+      });
+      const checkBtn = card.querySelector(`[data-check="${qid}"]`);
+      if (checkBtn) checkBtn.disabled = true;
+      solveQuestion(qid);
+    } else {
+      registerWrong(qid);
+      wrongIdx.forEach((i) => {
+        const c = chosen[i];
+        c.classList.remove('is-wrong');
+        void c.offsetWidth;
+        c.classList.add('is-wrong');
+        window.setTimeout(() => c.classList.remove('is-wrong'), 750);
+      });
+      const msgs = wrongIdx.map((i) => (i === 0
+        ? '①번 시계를 다시 봐요. 긴바늘이 12를 가리키면 정각이에요.'
+        : '②번 시계를 다시 봐요. 긴바늘이 6을 가리키면 30분이에요.'));
+      feedback(qid, `아직이에요. ${msgs.join(' ')}`, 'retry');
+      if (state.attempts[qid] >= 2) revealHint(qid);
+    }
+  }
+
+  /* ── 따라 쓰기 캔버스 ───────────────────────────────────────────────── */
+  function setupCanvas(canvas) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const W = canvas.width;
+    const H = canvas.height;
+    const wordEl = canvas.closest('.trace-word');
+    let drawing = false;
+    let last = null;
+    let activePointer = null;
+
+    const getPos = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - rect.left) * (W / rect.width),
+        y: (e.clientY - rect.top) * (H / rect.height),
+      };
+    };
+
+    const applyStroke = () => {
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (state.pen.eraser) {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.strokeStyle = 'rgba(0,0,0,1)';
+        ctx.fillStyle = 'rgba(0,0,0,1)';
+        ctx.lineWidth = 72;
+      } else {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = state.pen.color;
+        ctx.fillStyle = state.pen.color;
+        ctx.lineWidth = 22;
+      }
+    };
+
+    const onDown = (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
+      drawing = true;
+      activePointer = e.pointerId;
+      try { canvas.setPointerCapture(activePointer); } catch (_) {}
+      const p = getPos(e);
+      last = p;
+      applyStroke();
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, ctx.lineWidth / 2, 0, Math.PI * 2);
+      ctx.fill();
+      if (wordEl && !state.pen.eraser) wordEl.classList.add('has-ink');
+    };
+
+    const onMove = (e) => {
+      if (!drawing) return;
+      if (activePointer !== null && e.pointerId !== activePointer) return;
+      e.preventDefault();
+      const p = getPos(e);
+      applyStroke();
+      ctx.beginPath();
+      ctx.moveTo(last.x, last.y);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      last = p;
+    };
+
+    const onEnd = (e) => {
+      if (!drawing) return;
+      if (activePointer !== null && e.pointerId !== activePointer) return;
+      drawing = false;
+      try { canvas.releasePointerCapture(activePointer); } catch (_) {}
+      activePointer = null;
+      last = null;
+      ctx.globalCompositeOperation = 'source-over';
+    };
+
+    canvas.addEventListener('pointerdown', onDown, { passive: false });
+    canvas.addEventListener('pointermove', onMove, { passive: false });
+    canvas.addEventListener('pointerup', onEnd);
+    canvas.addEventListener('pointercancel', onEnd);
+    canvas.addEventListener('lostpointercapture', onEnd);
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+
+  function setPenColor(color) {
+    state.pen.color = color;
+    state.pen.eraser = false;
+    $$('.swatch', sectionsEl).forEach((s) => {
+      const on = s.dataset.color === color;
+      s.classList.toggle('is-active', on);
+      s.setAttribute('aria-pressed', String(on));
+    });
+    $$('[data-tool="eraser"]', sectionsEl).forEach((b) => {
+      b.classList.remove('is-active');
+      b.setAttribute('aria-pressed', 'false');
+    });
+  }
+
+  function toggleEraser() {
+    const next = !state.pen.eraser;
+    if (!next) {
+      setPenColor(state.pen.color);
+      return;
+    }
+    state.pen.eraser = true;
+    $$('.swatch', sectionsEl).forEach((s) => {
+      s.classList.remove('is-active');
+      s.setAttribute('aria-pressed', 'false');
+    });
+    $$('[data-tool="eraser"]', sectionsEl).forEach((b) => {
+      b.classList.add('is-active');
+      b.setAttribute('aria-pressed', 'true');
+    });
+  }
+
+  function clearTrace(clearBtn) {
+    const wordEl = clearBtn.closest('.trace-word');
+    if (!wordEl) return;
+    const canvas = wordEl.querySelector('canvas.trace-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
+    wordEl.classList.remove('has-ink', 'is-wrong-row', 'is-ok-row');
+  }
+
+  /* ── 진행률 · 축하 ──────────────────────────────────────────────────── */
+  function updateProgress(animate) {
+    const count = state.solved.length;
+    const pct = TOTAL ? Math.round((count / TOTAL) * 100) : 0;
+    if (progressFill) progressFill.style.width = `${pct}%`;
+    if (progressBar) {
+      progressBar.setAttribute('aria-valuenow', String(count));
+      progressBar.setAttribute('aria-valuemax', String(TOTAL));
+    }
+    if (starCountEl) starCountEl.textContent = String(count);
+    if (starCounterEl) starCounterEl.setAttribute('aria-label', `모은 별 ${count}개, 모두 ${TOTAL}개`);
+    starSlots.forEach((slot, i) => slot.classList.toggle('is-on', i < count));
+    if (starNote) {
+      if (count >= TOTAL) starNote.textContent = `별 ${TOTAL}개를 모두 모았어요! 🎉`;
+      else if (count === 0) starNote.textContent = '문제를 맞히면 별이 하나씩 켜져요!';
+      else starNote.textContent = `별 ${count}개 모았어요! ${TOTAL - count}개 남았어요.`;
+    }
+    if (animate) {
+      if (starCounterEl) {
+        starCounterEl.classList.remove('is-pop');
+        void starCounterEl.offsetWidth;
+        starCounterEl.classList.add('is-pop');
+      }
+      const lastSlot = starSlots[count - 1];
+      if (lastSlot) {
+        lastSlot.style.transform = 'scale(1.55) rotate(14deg)';
+        window.setTimeout(() => { lastSlot.style.transform = ''; }, 430);
+      }
+    }
+  }
+
+  function lockFinale(locked) {
+    if (!finaleDetails) return;
+    finaleDetails.classList.toggle('is-locked', locked);
+    if (locked) {
+      finaleDetails.open = false;
+      if (finaleLockMsg) finaleLockMsg.textContent = `별 ${TOTAL}개 모으면 열려요`;
+    } else if (finaleLockMsg) {
+      finaleLockMsg.textContent = '열렸어요! 🎉';
+    }
+  }
+
+  function clearConfetti() {
+    window.clearTimeout(confettiTimer);
+    if (confettiLayer) confettiLayer.innerHTML = '';
+  }
+
+  function launchConfetti() {
+    if (reduced() || !confettiLayer) return;
+    clearConfetti();
+    const colors = ['#FFD93D', '#2D9CDB', '#34D399', '#FB7185', '#FF9F43', '#9B8AFB'];
+    for (let i = 0; i < 72; i += 1) {
+      const piece = document.createElement('i');
+      piece.className = 'confetti';
+      piece.style.left = `${(Math.random() * 100).toFixed(1)}vw`;
+      piece.style.background = colors[i % colors.length];
+      piece.style.setProperty('--dx', `${(Math.random() * 180 - 90).toFixed(0)}px`);
+      piece.style.setProperty('--rot', `${(Math.random() * 900 - 300).toFixed(0)}deg`);
+      piece.style.animationDuration = `${(2.6 + Math.random() * 1.9).toFixed(2)}s`;
+      piece.style.animationDelay = `${(Math.random() * 0.55).toFixed(2)}s`;
+      if (i % 3 === 0) {
+        piece.style.width = '9px';
+        piece.style.height = '9px';
+        piece.style.borderRadius = '50%';
+      }
+      confettiLayer.appendChild(piece);
+    }
+    confettiTimer = window.setTimeout(clearConfetti, 5600);
+  }
+
+  function showCelebration({ confetti = true, scroll = true } = {}) {
+    if (!celebrationEl) return;
+    celebrationEl.hidden = false;
+    lockFinale(false);
+    if (confetti) launchConfetti();
+    if (scroll) {
+      window.setTimeout(() => {
+        celebrationEl.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' });
+      }, 140);
+    }
+  }
+
+  function hideCelebration() {
+    if (celebrationEl) celebrationEl.hidden = true;
+    clearConfetti();
+  }
+
+  /* ── 저장된 정답 화면 복원 ──────────────────────────────────────────── */
+  function applySolvedUI(qid) {
+    const q = getQuestion(qid);
+    const card = document.getElementById(`q-${qid}`);
+    if (!q || !card) return;
+    card.classList.add('is-solved');
+    const star = card.querySelector('.q-star');
+    if (star) {
+      star.textContent = '★';
+      star.setAttribute('aria-label', '별을 모았어요');
+    }
+    const hintBtn = card.querySelector('.hint-btn');
+    if (hintBtn) hintBtn.hidden = true;
+    hideHint(qid);
+
+    if (q.type === 'choice') {
+      $$('.choice', card).forEach((b) => {
+        b.disabled = true;
+        if (Number(b.dataset.choice) === Number(q.answer)) b.classList.add('is-correct');
+      });
+    } else if (q.type === 'text') {
+      const input = card.querySelector('.answer-input');
+      if (input) {
+        input.value = (q.answers || [])[0] || '';
+        input.readOnly = true;
+        input.classList.add('is-correct');
+      }
+      const btn = card.querySelector('.btn-check');
+      if (btn) { btn.disabled = true; btn.textContent = '정답!'; }
+    } else if (q.type === 'trace') {
+      $$('.trace-word', card).forEach((wEl, wi) => {
+        const word = (q.words || [])[wi];
+        if (!word) return;
+        $$('.letter', wEl).forEach((b) => {
+          const li = Number(b.dataset.letter);
+          const on = (word.bearing || []).includes(li);
+          b.disabled = true;
+          b.classList.remove('is-marked');
+          b.classList.toggle('is-correct-letter', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+      });
+      const btn = card.querySelector(`[data-check="${qid}"]`);
+      if (btn) btn.disabled = true;
+    } else if (q.type === 'clock') {
+      $$('.clock-block', card).forEach((block, i) => {
+        $$('.choice', block).forEach((b) => {
+          b.disabled = true;
+          if (q.clocks[i] && Number(b.dataset.choice) === Number(q.clocks[i].answer)) b.classList.add('is-correct');
+        });
+      });
+      const btn = card.querySelector(`[data-check="${qid}"]`);
+      if (btn) btn.disabled = true;
+    }
+    feedback(qid, q.success || '참 잘했어요!', 'ok');
+  }
+
+  /* ── 렌더링 ─────────────────────────────────────────────────────────── */
+  function render() {
+    if (!sectionsEl) return;
+    sectionsEl.innerHTML = (DATA.sections || []).map(sectionHtml).join('');
+
+    // 문제 아래에 도움 영상 카드 배치 (같은 문제 뒤에 여러 개면 순서대로 쌓는다)
+    const cursorMap = new Map();
+    (DATA.sections || []).forEach((section) => {
+      const lastQ = (section.questions || [])[section.questions.length - 1];
+      (section.videos || []).forEach((v) => {
+        const anchorId = v.afterQuestion || (lastQ ? lastQ.id : '');
+        const anchor = anchorId ? document.getElementById(`q-${anchorId}`) : null;
+        if (!anchor) return;
+        const block = document.createElement('div');
+        block.className = 'video-block';
+        block.innerHTML = videoFoldHtml(v);
+        const cursor = cursorMap.get(anchorId) || anchor;
+        cursor.after(block);
+        cursorMap.set(anchorId, block);
+      });
+    });
+
+    $$('canvas.trace-canvas', sectionsEl).forEach(setupCanvas);
+    state.solved.forEach(applySolvedUI);
+    updateProgress(false);
+
+    if (TOTAL > 0 && state.solved.length >= TOTAL) {
+      state.completed = true;
+      showCelebration({ confetti: false, scroll: false });
+    } else {
+      state.completed = false;
+      hideCelebration();
+      lockFinale(true);
+    }
+  }
+
+  /* ── 다시 풀기 (두 번 눌러야 실행) ──────────────────────────────────── */
+  function disarmReset() {
+    window.clearTimeout(resetTimer);
+    resetBtns.forEach((b) => {
+      b.classList.remove('is-armed');
+      if (resetHtml.has(b)) b.innerHTML = resetHtml.get(b);
+    });
+  }
+
+  function armOrReset(btn) {
+    if (!btn.classList.contains('is-armed')) {
+      resetBtns.forEach((b) => {
+        if (!resetHtml.has(b)) resetHtml.set(b, b.innerHTML);
+        b.classList.add('is-armed');
+        b.textContent = '한 번 더 누르면 다시 시작!';
+      });
+      window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(disarmReset, 3200);
+      return;
+    }
+    performReset();
+  }
+
+  function performReset() {
+    disarmReset();
+    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+    state.solved = [];
+    state.attempts = {};
+    state.completed = false;
+    state.pen = { color: '#1B2B3F', eraser: false };
+    hideCelebration();
+    render();
+    window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' });
+  }
+
+  /* ── 이벤트 바인딩 ──────────────────────────────────────────────────── */
+  function bindStaticEvents() {
+    if (sectionsEl) {
+      sectionsEl.addEventListener('click', (e) => {
+        const swatch = e.target.closest('.swatch');
+        if (swatch) { setPenColor(swatch.dataset.color); return; }
+        const eraser = e.target.closest('[data-tool="eraser"]');
+        if (eraser) { toggleEraser(); return; }
+        const clearBtn = e.target.closest('[data-clear-word]');
+        if (clearBtn) { clearTrace(clearBtn); return; }
+        const letter = e.target.closest('.letter');
+        if (letter) { toggleLetter(letter); return; }
+        const hintBtn = e.target.closest('[data-hint]');
+        if (hintBtn) { toggleHint(hintBtn.dataset.hint); return; }
+        const checkBtn = e.target.closest('[data-check]');
+        if (checkBtn) {
+          const qid = checkBtn.dataset.check;
+          const q = getQuestion(qid);
+          if (!q) return;
+          if (q.type === 'trace') checkTrace(qid);
+          else if (q.type === 'clock') checkClock(qid);
+          return;
+        }
+        const choice = e.target.closest('.choice[data-qid]');
+        if (choice) handleChoiceClick(choice);
+      });
+
+      sectionsEl.addEventListener('submit', (e) => {
+        const form = e.target.closest('form.text-answer');
+        if (!form) return;
+        e.preventDefault();
+        checkTextAnswer(form);
+      });
+    }
+
+    // 다시 풀기 버튼 (하단 + 축하 배너)
+    resetBtns.forEach((b) => b.addEventListener('click', () => armOrReset(b)));
+
+    // 축하 배너 → 마무리 영상 열기
+    const celebVideoBtn = $('#celeb-video-btn');
+    if (celebVideoBtn) {
+      celebVideoBtn.addEventListener('click', () => {
+        if (!finaleDetails || finaleDetails.classList.contains('is-locked')) return;
+        finaleDetails.open = true;
+        finaleDetails.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+      });
+    }
+
+    // 잠긴 마무리 영상 카드
+    if (finaleDetails) {
+      const summary = finaleDetails.querySelector('summary');
+      if (summary) {
+        summary.addEventListener('click', (e) => {
+          if (!finaleDetails.classList.contains('is-locked')) return;
+          e.preventDefault();
+          finaleDetails.classList.remove('is-shake');
+          void finaleDetails.offsetWidth;
+          finaleDetails.classList.add('is-shake');
+          window.setTimeout(() => finaleDetails.classList.remove('is-shake'), 520);
+        });
+      }
+    }
+  }
+
+  /* ── 시작 ───────────────────────────────────────────────────────────── */
+  function init() {
+    state.solved = loadState();
+    renderFinaleVideos();
+    bindStaticEvents();
+    render();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

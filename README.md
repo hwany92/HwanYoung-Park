@@ -15,10 +15,15 @@ sites/today-study/
 ├── css/style.css           모든 스타일 (모바일 2단 → 태블릿 3단 → 데스크톱 4단)
 ├── js/app.js               materials.json을 불러와 탭·필터·검색·카드·미리보기 렌더링
 ├── data/materials.json     ★ 모든 자료 목록 (여기에 1항목 추가 = 사이트 자동 갱신)
+├── play/                   패드·태블릿에서 앱 없이 바로 푸는 인터랙티브 학습지
+│   ├── today-06.html       06편 '다람쥐의 도토리 호빵' 바로 풀기 (문제 데이터 JSON 포함)
+│   ├── play.css            바로 풀기 전용 스타일 (Pretendard + 스카이블루·버터옐로우·민트)
+│   └── play.js             채점·별 모으기·따라 쓰기 canvas·도움 영상(유튜브 nocookie) 엔진
 ├── assets/
 │   ├── pdf/                내려받을 PDF 원본들
 │   ├── thumbs/             카드 썸네일 (600×800 webp, 3:4)
 │   ├── previews/           미리보기 대화상자용 페이지 이미지 (900px webp)
+│   ├── play/               바로 풀기용 삽화 (today-06-illus.webp, 900×900)
 │   ├── og-image.jpg        Open Graph 대표 이미지 (1200×630)
 │   ├── favicon.svg / favicon.png / apple-touch-icon.png
 ├── tools/build_assets.py   1차 자산 일괄 변환 스크립트 (초기 11종 생성용 기록)
@@ -84,18 +89,40 @@ python3 -m http.server 8000
 - `category`: `today`(오늘의 한 장) / `hanja`(한자 급수별) / `ebs`(EBS 한국사) / `reading`(국어 지문·읽기 — 자료가 생기면 자동으로 "준비 중" 안내가 사라짐)
 - `grades`: `pre`(예비초) · `g1` · `g2` · `g3` · `g4` · `g5` · `g6` — 학년 필터는 `예비초 / 초1 / 초2~3 / 초4~6`으로 묶여 있다.
 - `subjects`: `korean` · `math` · `hanja` · `history`
-- 선택 필드: `extras: [{ "label": "문제편", "pdf": "assets/pdf/..." }, ...]` (함께 받기 링크), `credit` (사진 출처 안내)
+- 선택 필드: `extras: [{ "label": "문제편", "pdf": "assets/pdf/..." }, ...]` (함께 받기 링크), `credit` (사진 출처 안내), `play: "play/today-06.html"` (아래 '바로 풀기' 페이지가 있는 자료에만 카드에 버터옐로우 **바로 풀기** 버튼이 붙는다)
 - `NEW` 배지는 데이터에서 가장 최신 `date`인 자료에 자동으로 붙는다.
 
-## 광고·협찬 슬롯 (승인 후 사용)
+## 광고·협찬 슬롯
 
-`index.html` 안에 주석 처리된 슬롯이 3곳 있다. 주석을 풀고 광고 코드를 넣으면 된다.
+`index.html` 안에 슬롯이 3곳 있다.
 
-1. 상단 배너 — `<div class="controls">` 바로 위 (`.ad-slot-top`)
-2. 목록 사이 — `<aside id="ad-mid" class="ad-slot ad-slot-mid">`, 카드가 5개 넘을 때 자동으로 6번째 카드 뒤에 들어감
-3. 목록 하단 — 카드 그리드 아래 (`.ad-slot-bottom`)
+1. 상단 배너 — `<div class="controls">` 바로 위 (`.ad-slot-top`) · 주석 상태(광고 코드를 넣을 자리)
+2. 목록 사이 — `<aside id="ad-mid" class="ad-slot ad-slot-mid ad-slot-banner">`, 카드가 5개 넘을 때 자동으로 6번째 카드 뒤에 들어감 · 진안홍삼 키즈 세트 카드 배너
+3. 목록 하단 — 카드 그리드 아래 (`.ad-slot-bottom.ad-slot-banner`) · 진안홍삼 키즈 세트 배너 (PC 가로형 `kids-hongsam-bottom.webp` / 639px 이하 카드형 `kids-hongsam-card.webp`)
 
-주석인 동안에는 화면에 빈 박스도 보이지 않는다.
+- 배너 이미지: `assets/banners/kids-hongsam-bottom.webp` (1600×320), `assets/banners/kids-hongsam-card.webp` (960×640)
+- 연결: `https://smartstore.naver.com/merit_store/products/13893193622` (`target="_blank" rel="noopener sponsored"`)
+- 이미지 배너 슬롯은 `.ad-slot-banner`를 함께 붙인다: 감싸는 박스 없이 "광고" 라벨 + 배너만 보이고, 목록 사이 슬롯은 2칸 폭(`grid-column: span 2`) 카드로 들어간다.
+- 대기 상태의 `#ad-mid`(그리드 밖)는 CSS로 숨겨 둔다.
+
+## 바로 풀기(인터랙티브 학습지) 추가하는 법
+
+`play/` 폴더의 엔진(`play.css`·`play.js`)은 공용이고, 편별 내용은 각 HTML 안의
+`<script id="play-data" type="application/json">` 데이터로만 바뀐다.
+
+1. `play/today-06.html`을 복사해 `play/today-07.html`로 이름을 바꾼다.
+2. HTML의 `<title>`·meta·`#play-data` JSON만 07편 내용으로 바꾼다.
+   - `sections[].questions` 유형: `choice`(객관식)·`text`(단답 입력)·`trace`(따라 쓰기 canvas + 받침 ○표)·`clock`(SVG 시계 + 시각 고르기)
+   - `sections[].videos`: `{ id, title, channel, duration, note, afterQuestion, label }` — 해당 문제 아래에 접혀 있는 **📺 도움 영상 보기** 카드가 붙는다. `label`을 생략하면 `도움 영상 보기`, 같은 `afterQuestion`에 여러 개를 두면 순서대로 쌓인다.
+   - `finaleVideos`: 별을 다 모으면 열리는 **🎬 다 풀고 함께 봐요** 카드의 영상 목록.
+3. `data/materials.json`의 해당 항목에 `"play": "play/today-07.html"`를 추가하면 카드와 미리보기 창에 **바로 풀기** 버튼이 자동으로 생긴다.
+
+같은 엔진·영상 블록을 EBS 「역사가 술술」 등 다른 분류의 인터랙티브 학습지에도 그대로 쓸 수 있다. `sections[].videos`와 `finaleVideos`는 선택 항목이라 비우면 영상 카드가 아예 그려지지 않는다.
+
+- 영상은 `youtube-nocookie.com/embed/{id}?rel=0&modestbranding=1`로만 넣고, 접혀 있을 때는 iframe을 비워 두었다가 펼칠 때만 불러온다.
+- 별 개수는 문제 수(또는 `totalStars`)를 따른다. 진행 상태는 브라우저 `localStorage`에 저장되어 새로고침해도 이어서 풀 수 있고, **다시 풀기**는 두 번 눌러 초기화한다.
+- `play/today-06.html`의 도움 영상 — oEmbed 200과 실제 `youtube-nocookie.com/embed/{id}` 재생 화면까지 확인한 공식 채널 영상만 넣었다: 인천광역시교육청 `xhGpmVLYNkM`(대표받침 노래·2:40), 한국교육학술정보원 제작 리안의 수학 모험 `WTgPM4kQW1M`(똑같이 나누기·3:10), 키출판사 `QxtzEG90vMU`(□시·1:39) · `OCHVhtq6m8U`(□시 30분·3:41), EBSMath `o2xkcO6w0Gw`(시간 용어·0:53) · `mg9u8whrxb4`(시간·3:07).
+- **EBS 키즈(수학이 야호·곰끼와 처음 수학) 영상은 oEmbed는 200이지만 실제 임베드 화면에서 “이 동영상은 볼 수 없습니다”로 막혀 있어 넣지 않았다.** EBS Learning(돌도끼수학 등)과 YTN 사이언스도 같은 이유로 제외. 영상을 바꿀 때는 oEmbed만 확인하지 말고, 로컬 서버에서 카드를 펼쳐 임베드 화면이 실제로 뜨는지 확인한다.
 
 ## 저작권 문구
 

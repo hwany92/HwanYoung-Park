@@ -7,6 +7,7 @@
   'use strict';
 
   const ICON_DOWNLOAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7.5 11 4.5 4.5L16.5 11"/><path d="M5 20h14"/></svg>';
+  const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>';
   const ICON_BOOK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8.5 7H16"/><path d="M8.5 11H14"/></svg>';
   const ICON_SEARCH_EMPTY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8.5 11h5"/></svg>';
 
@@ -218,9 +219,12 @@
           ${isNew ? '<span class="meta-new">NEW</span>' : ''}
           <time class="meta-date" datetime="${esc(m.date)}" title="${esc(formatDateLong(m.date))}">${esc(formatDateShort(m.date))}</time>
         </div>
-        <div class="card-actions">
-          <a class="btn btn-pdf" href="${esc(m.pdf)}" target="_blank" rel="noopener" aria-label="${esc(m.title)} PDF 새 창에서 열기">PDF 열기</a>
-          <a class="btn btn-dl" href="${esc(m.pdf)}" download aria-label="${esc(m.title)} PDF 다운로드" title="PDF 다운로드">${ICON_DOWNLOAD}</a>
+        <div class="card-cta">
+          ${m.play ? `<a class="btn btn-play" href="${esc(m.play)}" aria-label="${esc(m.title)} 바로 풀기 (앱 설치 없이 패드·태블릿에서 바로)">${ICON_PLAY}<span>바로 풀기</span></a>` : ''}
+          <div class="card-actions">
+            <a class="btn btn-pdf" href="${esc(m.pdf)}" target="_blank" rel="noopener" aria-label="${esc(m.title)} PDF 새 창에서 열기">PDF 열기</a>
+            <a class="btn btn-dl" href="${esc(m.pdf)}" download aria-label="${esc(m.title)} PDF 다운로드" title="PDF 다운로드">${ICON_DOWNLOAD}</a>
+          </div>
         </div>
         ${extras ? `<div class="card-extras"><span class="extras-label">함께 받기</span>${extras}</div>` : ''}
       </div>
@@ -333,6 +337,7 @@
     els.pvMeta.innerHTML = meta.join('');
 
     const actions = [
+      ...(m.play ? [`<a class="btn btn-play btn-lg" href="${esc(m.play)}">${ICON_PLAY}바로 풀기 (앱 없이 패드에서)</a>`] : []),
       `<a class="btn btn-pdf btn-lg" href="${esc(m.pdf)}" target="_blank" rel="noopener">PDF 열기 (새 창)</a>`,
       ...(m.extras || []).map((x) => (
         `<a class="btn btn-ghost" href="${esc(x.pdf)}" target="_blank" rel="noopener">${esc(x.label)} PDF</a>`

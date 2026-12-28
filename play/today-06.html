@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>다람쥐의 도토리 호빵 · 바로 풀기 | 오늘의 한 장 06편</title>
+  <meta name="description" content="예비초·초1 무료 학습지 '오늘의 한 장' 06편 다람쥐의 도토리 호빵을 아이패드·태블릿·폰에서 앱 설치 없이 바로 푸는 인터랙티브 학습지. 한글 읽기·받침 따라 쓰기·똑같이 나누기·시계 읽기, 자동 채점과 별 7개 모으기.">
+  <meta name="author" content="welcome-park">
+  <meta name="robots" content="index, follow">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#F3F9FF">
+  <link rel="canonical" href="https://hwany92.github.io/HwanYoung-Park/play/today-06.html">
+
+  <!-- Pretendard 고딕 폰트 (메인 사이트와 같은 폰트) -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon.png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="play.css">
+</head>
+<body class="play-body">
+  <a class="skip-link" href="#play-main">본문 바로가기</a>
+
+  <!-- ── 상단 고정 바: 목록 · 진행 막대 · 별 카운터 ───────────────────── -->
+  <header class="play-bar" id="play-bar">
+    <div class="play-bar-inner">
+      <a class="play-back" href="../index.html" aria-label="학습자료 목록으로 돌아가기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        <span>목록</span>
+      </a>
+      <div class="play-bar-title">
+        <span class="play-bar-stage">06편</span>
+        <span class="play-bar-name">다람쥐의 도토리 호빵</span>
+      </div>
+      <div class="star-counter" id="star-counter" aria-live="polite" aria-label="모은 별 0개, 모두 7개">
+        <span class="star-icon" aria-hidden="true">★</span>
+        <span id="star-count">0</span><span class="star-total">/ 7</span>
+      </div>
+    </div>
+    <div class="progress-track" id="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0" aria-label="학습 진행률">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </header>
+
+  <main id="play-main" class="play-main">
+    <!-- ── 인트로 ─────────────────────────────────────────────────────── -->
+    <section class="play-hero" aria-labelledby="play-title">
+      <p class="play-eyebrow"><span aria-hidden="true">★</span> 겨울방학 퀘스트 · 06단계</p>
+      <h1 id="play-title">다람쥐의 도토리 호빵</h1>
+      <p class="play-sub">한글·읽기 + 겨울 오두막 간식 나누기 수학 · 예비초·초1 · 하루 10~15분</p>
+      <div class="play-chips">
+        <span class="play-chip">별 7개 모으기</span>
+        <span class="play-chip">손가락·애플펜슬 따라 쓰기</span>
+        <span class="play-chip">앱 설치 없이 바로 풀기</span>
+      </div>
+      <div class="star-board" id="star-board" aria-hidden="true">
+        <span class="star-slot">★</span><span class="star-slot">★</span><span class="star-slot">★</span><span class="star-slot">★</span><span class="star-slot">★</span><span class="star-slot">★</span><span class="star-slot">★</span>
+      </div>
+      <p class="star-board-note" id="star-board-note">문제를 맞히면 별이 하나씩 켜져요!</p>
+    </section>
+
+    <!-- ── 문제 영역 (play.js가 데이터로 그림) ─────────────────────────── -->
+    <div id="play-sections"></div>
+
+    <!-- ── 축하 배너 (별 7개를 모두 모으면 나타남) ─────────────────────── -->
+    <section class="celebration" id="celebration" hidden aria-labelledby="celeb-title">
+      <span class="celeb-badge">QUEST CLEAR!</span>
+      <h2 id="celeb-title">오늘의 퀘스트 클리어!</h2>
+      <p id="celeb-desc">오두막 간식 나눔 성공! 별 7개를 모두 모았어요.</p>
+      <div class="celeb-stars" aria-hidden="true">★ ★ ★ ★ ★ ★ ★</div>
+      <div class="celeb-actions">
+        <button class="celeb-btn" id="celeb-video-btn" type="button">🎬 마무리 영상 보기</button>
+        <a class="celeb-btn ghost" href="../assets/pdf/today-06.pdf" target="_blank" rel="noopener">🖨️ 인쇄용 PDF 열기</a>
+        <button class="celeb-btn ghost js-reset" type="button">🔄 다시 풀기</button>
+      </div>
+    </section>
+
+    <!-- ── 다 풀고 함께 봐요 (별 7개 모으면 열림) ───────────────────────── -->
+    <section class="finale" id="finale" aria-labelledby="finale-title">
+      <details class="video-fold is-locked" id="finale-details">
+        <summary>
+          <span class="video-sum-icon" aria-hidden="true">🎬</span>
+          <span class="video-sum-text" id="finale-title">다 풀고 함께 봐요</span>
+          <span class="finale-lock-msg" id="finale-lock-msg">별 7개 모으면 열려요</span>
+          <svg class="video-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="finale-body" id="finale-videos"></div>
+      </details>
+    </section>
+
+    <!-- ── 하단 버튼 ──────────────────────────────────────────────────── -->
+    <section class="play-actions" aria-label="학습지 마무리">
+      <a class="btn-main btn-pdf" href="../assets/pdf/today-06.pdf" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V4h12v5"/><path d="M6 18h12v3H6z"/><path d="M6 14H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-2"/></svg>
+        인쇄용 PDF 열기
+      </a>
+      <button class="btn-main btn-reset js-reset" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        다시 풀기
+      </button>
+      <a class="btn-main btn-list" href="../index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        목록으로 돌아가기
+      </a>
+    </section>
+  </main>
+
+  <footer class="play-footer">
+    <p>오늘의 한 장 학습자료실 · 06편 <strong>다람쥐의 도토리 호빵</strong></p>
+    <p>가정 내 개인 학습용 무료 배포 · 무단 재배포·2차 수정·상업적 이용 금지 · 문의/협찬 <a href="mailto:welcome-park@naver.com">welcome-park@naver.com</a></p>
+    <p>도움 영상은 인천광역시교육청 · 한국교육학술정보원(e학습터) · 키출판사 · EBSMath의 공식 유튜브 영상을 유튜브 nocookie로 불러와 보여 줍니다.</p>
+  </footer>
+
+  <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+
+  <noscript>
+    <p class="noscript-note">이 페이지는 JavaScript를 켜야 문제를 풀 수 있어요. 인쇄용 PDF는 <a href="../assets/pdf/today-06.pdf">여기</a>에서 내려받을 수 있어요.</p>
+  </noscript>
+
+  <!-- ── 06편 데이터 (07편부터는 이 JSON만 바꾸면 된다) ────────────────── -->
+  <script id="play-data" type="application/json">
+  {
+    "id": "today-06",
+    "stage": "06편",
+    "title": "다람쥐의 도토리 호빵",
+    "subtitle": "한글·읽기 + 겨울 오두막 간식 나누기 수학",
+    "grade": "예비초·초1",
+    "time": "하루 10~15분",
+    "pdf": "../assets/pdf/today-06.pdf",
+    "listUrl": "../index.html",
+    "totalStars": 7,
+    "sections": [
+      {
+        "id": "korean",
+        "quest": "QUEST 01",
+        "label": "한글 · 읽기",
+        "title": "다람쥐의 도토리 호빵",
+        "reading": {
+          "label": "짧은 글",
+          "lines": [
+            "눈이 소복소복 내린 겨울 아침이었어요.",
+            "숲속 오두막에서 다람쥐가 호빵을 쪘어요.",
+            "갓 찐 도토리 호빵은 김이 모락모락 났어요.",
+            "다람쥐는 호빵을 친구들과 나누어 먹었어요.",
+            "친구들의 마음도 호빵처럼 따뜻해졌어요."
+          ],
+          "image": "../assets/play/today-06-illus.webp",
+          "imageSmall": "../assets/play/today-06-illus-480.webp",
+          "imageAlt": "눈 내린 숲속 오두막에서 다람쥐가 갓 찐 도토리 호빵을 토끼와 고슴도치 친구에게 나누어 주는 그림"
+        },
+        "questions": [
+          {
+            "id": "k1",
+            "type": "choice",
+            "number": 1,
+            "prompt": "글의 내용과 같은 것을 하나 골라 ○표 하세요.",
+            "choices": [
+              "다람쥐는 호빵을 혼자 다 먹었어요.",
+              "다람쥐는 도토리 호빵을 친구들과 나누어 먹었어요.",
+              "친구들은 호빵이 차가워서 싫어했어요."
+            ],
+            "answer": 1,
+            "hint": "①은 호빵을 혼자 다 먹었다고 했고, ③은 친구들이 차가워서 싫어했다고 했어요. 글에서 다람쥐가 호빵을 어떻게 했는지 다시 읽어 보세요.",
+            "success": "맞아요! 다람쥐는 도토리 호빵을 친구들과 나누어 먹었어요."
+          },
+          {
+            "id": "k2",
+            "type": "text",
+            "number": 2,
+            "prompt": "질문에 알맞은 답을 글에서 찾아 쓰세요.",
+            "example": "질문: 눈이 내린 때는 언제인가요? → 답: 겨울 아침",
+            "question": "질문: 다람쥐가 호빵을 찐 곳은 어디인가요?",
+            "answers": ["숲속 오두막", "숲속 오두막에서"],
+            "placeholder": "글에서 찾아서 써 보세요",
+            "hint": "글에서 '어디'에 해당하는 낱말을 찾아보세요. 둘째 줄 '…에서 호빵을 쪘어요.'를 잘 읽어 보세요.",
+            "success": "정확해요! 다람쥐가 호빵을 찐 곳은 숲속 오두막이에요."
+          },
+          {
+            "id": "k3",
+            "type": "trace",
+            "number": 3,
+            "prompt": "낱말을 따라 쓰고, 받침이 있는 글자에 ○표 하세요.",
+            "guide": "회색 글씨는 따라 쓰고, 빈칸에는 혼자 써요. 받침 글자에는 동그라미를 해요.",
+            "words": [
+              { "text": "다람쥐", "letters": ["다", "람", "쥐"], "bearing": [1] },
+              { "text": "호빵", "letters": ["호", "빵"], "bearing": [1] },
+              { "text": "오두막", "letters": ["오", "두", "막"], "bearing": [2] }
+            ],
+            "hint": "'다람쥐'의 람, '호빵'의 빵, '오두막'의 막에 동그라미를 했는지 봐 주세요. 받침이 없는 글자는 동그라미하지 않아요.",
+            "success": "받침을 정확히 찾았어요! 람 · 빵 · 막"
+          }
+        ],
+        "videos": [
+          {
+            "id": "xhGpmVLYNkM",
+            "title": "[찬찬한글] 6단원 대표받침 노래",
+            "channel": "인천광역시교육청",
+            "duration": "2분 40초",
+            "label": "도움 영상 · 받침 노래",
+            "note": "받침이 글자 아래에 어떻게 들어가는지 노래로 들어요. 따라 쓰기 전에 잠깐 봐도 좋아요.",
+            "afterQuestion": "k3"
+          }
+        ]
+      },
+      {
+        "id": "math",
+        "quest": "QUEST 02",
+        "label": "수학",
+        "title": "겨울 오두막 간식 나누기 수학",
+        "questions": [
+          {
+            "id": "m1",
+            "type": "choice",
+            "number": 1,
+            "prompt": "호빵 6개를 다람쥐 2마리가 똑같이 나누면 한 마리는 몇 개일까요?",
+            "visual": { "type": "share", "buns": 6, "squirrels": 2 },
+            "choices": ["2개", "3개", "4개"],
+            "answer": 1,
+            "hint": "호빵 6개를 두 다람쥐에게 하나씩 번갈아 주며 '3개, 3개'로 나누어 보게 해 주세요.",
+            "success": "맞아요! 3 + 3 = 6, 한 마리에게 3개씩 나누어요."
+          },
+          {
+            "id": "m2",
+            "type": "choice",
+            "number": 2,
+            "prompt": "아침에 호빵 4개를 쪘어요. 낮에 5개를 더 쪘어요. 모두 몇 개일까요?",
+            "visual": { "type": "add", "a": 4, "b": 5 },
+            "choices": ["8개", "9개", "10개"],
+            "answer": 1,
+            "hint": "아침 호빵 4개에 손가락을 하나씩 짚어 5개를 더하며 9까지 세어 보게 해 주세요.",
+            "success": "맞아요! 4 + 5 = 9, 모두 9개예요."
+          },
+          {
+            "id": "m3",
+            "type": "choice",
+            "number": 3,
+            "prompt": "호빵 8개와 도토리 5개가 있어요. 호빵이 도토리보다 몇 개 더 많을까요?",
+            "visual": { "type": "compare", "buns": 8, "acorns": 5 },
+            "choices": ["2개", "3개", "4개"],
+            "answer": 1,
+            "hint": "호빵 8개와 도토리 5개를 한 줄씩 맞추어 놓고, 남는 호빵 3개를 세어 보게 해 주세요.",
+            "success": "맞아요! 8 - 5 = 3, 호빵이 3개 더 많아요."
+          },
+          {
+            "id": "m4",
+            "type": "clock",
+            "number": 4,
+            "prompt": "두 시계가 가리키는 시각을 읽고 답을 고르세요.",
+            "guide": "긴바늘이 12를 가리키면 정각, 6을 가리키면 30분이에요.",
+            "clocks": [
+              { "label": "①", "hour": 7, "minute": 0, "choices": ["6시", "7시", "8시"], "answer": 1 },
+              { "label": "②", "hour": 7, "minute": 30, "choices": ["7시", "7시 30분", "8시 30분"], "answer": 1 }
+            ],
+            "hint": "짧은바늘은 '시', 긴바늘은 12면 정각·6이면 30분이라고 짚어 주세요.",
+            "success": "정확해요! ① 7시, ② 7시 30분"
+          }
+        ],
+        "videos": [
+          {
+            "id": "WTgPM4kQW1M",
+            "title": "똑같이 나누기 (리안의 수학 모험)",
+            "channel": "한국교육학술정보원 제작",
+            "duration": "3분 10초",
+            "note": "쿠키 8개를 둘이 똑같이 나누는 이야기로 '똑같이 나누기'를 배워요. e학습터용으로 한국교육학술정보원이 만든 애니메이션이에요.",
+            "afterQuestion": "m1"
+          },
+          {
+            "id": "QxtzEG90vMU",
+            "title": "[키출판사] 그림으로 개념 잡는 초등 키 수학 1-2 5-1. □시 [개념 만나기]",
+            "channel": "키출판사",
+            "duration": "1분 39초",
+            "label": "도움 영상 · 몇 시 읽기",
+            "note": "시계의 숫자와 짧은바늘·긴바늘을 보고 몇 시인지 읽는 방법을 그림으로 배워요.",
+            "afterQuestion": "m4"
+          },
+          {
+            "id": "OCHVhtq6m8U",
+            "title": "[키출판사] 그림으로 개념 잡는 초등 키 수학 1-2 5-2. □시 30분 [개념 쏙쏙, 개념 익히기]",
+            "channel": "키출판사",
+            "duration": "3분 41초",
+            "label": "도움 영상 · 몇 시 30분 읽기",
+            "note": "긴바늘이 6을 가리키면 30분! 몇 시 30분을 읽는 방법을 차근차근 알려 줘요.",
+            "afterQuestion": "m4"
+          }
+        ]
+      }
+    ],
+    "finaleVideos": [
+      {
+        "id": "o2xkcO6w0Gw",
+        "title": "오늘의 수학 용어｜시간｜초등수학사전｜#ebsmath",
+        "channel": "EBSMath",
+        "duration": "53초",
+        "note": "1분도 안 되는 짧은 영상으로 '시간'이 무엇인지 정리해요."
+      },
+      {
+        "id": "mg9u8whrxb4",
+        "title": "시간｜초등수학사전｜#ebsmath #시간 #시각",
+        "channel": "EBSMath",
+        "duration": "3분 7초",
+        "note": "시간이 무엇인지 3분 만에 정리해요."
+      }
+    ]
+  }
+  </script>
+  <script src="play.js" defer></script>
+</body>
+</html>

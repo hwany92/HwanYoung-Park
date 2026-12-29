@@ -16,6 +16,7 @@ sites/today-study/
 ├── js/app.js               materials.json을 불러와 탭·필터·검색·카드·미리보기 렌더링
 ├── data/materials.json     ★ 모든 자료 목록 (여기에 1항목 추가 = 사이트 자동 갱신)
 ├── play/                   패드·태블릿에서 앱 없이 바로 푸는 인터랙티브 학습지
+│   ├── today-07.html       07편 '아기 곰의 겨울 딸기 농장' 바로 풀기 (문제 데이터 JSON 포함)
 │   ├── today-06.html       06편 '다람쥐의 도토리 호빵' 바로 풀기 (문제 데이터 JSON 포함)
 │   ├── play.css            바로 풀기 전용 스타일 (Pretendard + 스카이블루·버터옐로우·민트)
 │   └── play.js             채점·별 모으기·따라 쓰기 canvas·도움 영상(유튜브 nocookie) 엔진
@@ -23,7 +24,7 @@ sites/today-study/
 │   ├── pdf/                내려받을 PDF 원본들
 │   ├── thumbs/             카드 썸네일 (600×800 webp, 3:4)
 │   ├── previews/           미리보기 대화상자용 페이지 이미지 (900px webp)
-│   ├── play/               바로 풀기용 삽화 (today-06-illus.webp, 900×900)
+│   ├── play/               바로 풀기용 삽화 (today-07-illus.webp, today-06-illus.webp · 900×900)
 │   ├── og-image.jpg        Open Graph 대표 이미지 (1200×630)
 │   ├── favicon.svg / favicon.png / apple-touch-icon.png
 ├── tools/build_assets.py   1차 자산 일괄 변환 스크립트 (초기 11종 생성용 기록)
@@ -112,7 +113,7 @@ python3 -m http.server 8000
 
 1. `play/today-06.html`을 복사해 `play/today-07.html`로 이름을 바꾼다.
 2. HTML의 `<title>`·meta·`#play-data` JSON만 07편 내용으로 바꾼다.
-   - `sections[].questions` 유형: `choice`(객관식)·`text`(단답 입력)·`trace`(따라 쓰기 canvas + 받침 ○표)·`clock`(SVG 시계 + 시각 고르기)
+   - `sections[].questions` 유형: `choice`(객관식)·`text`(단답 입력)·`trace`(따라 쓰기 canvas + 받침 ○표)·`clock`(SVG 시계 + 시각 고르기). `choice`의 `visual`은 `share`·`add`·`compare`(호빵·도토리) 외에 07편에서 추가한 `tenBerries`·`addBerries`·`takeBerries`·`baskets`(딸기)도 지원한다.
    - `sections[].videos`: `{ id, title, channel, duration, note, afterQuestion, label }` — 해당 문제 아래에 접혀 있는 **📺 도움 영상 보기** 카드가 붙는다. `label`을 생략하면 `도움 영상 보기`, 같은 `afterQuestion`에 여러 개를 두면 순서대로 쌓인다.
    - `finaleVideos`: 별을 다 모으면 열리는 **🎬 다 풀고 함께 봐요** 카드의 영상 목록.
 3. `data/materials.json`의 해당 항목에 `"play": "play/today-07.html"`를 추가하면 카드와 미리보기 창에 **바로 풀기** 버튼이 자동으로 생긴다.

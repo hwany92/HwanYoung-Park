@@ -74,6 +74,17 @@
     <path d="M20.2 31.2c.6-3 2-5 3.6-6.5" fill="none" stroke="#E7B679" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>
   </svg>`;
 
+  const BERRY_SVG = `<svg class="ico-berry" viewBox="0 0 48 48" aria-hidden="true">
+    <path d="M24 18.2c-1.1-2.4-3.6-3.8-6.8-3.8-1.3-1.6-3.3-2.4-5-2.6 1.1 1.7 1.7 3.2 1.9 4.7-2.6.9-4.1 3.2-4.1 6.4C10 32 16.8 38.4 24 43c7.2-4.6 14-11 14-20.1 0-3.2-1.5-5.5-4.1-6.4.2-1.5.8-3 1.9-4.7-1.7.2-3.7 1-5 2.6-3.2 0-5.7 1.4-6.8 3.8z" fill="#E24E4E" stroke="#B0302E" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M24 16.8 17.6 10l4.6 1.6L20.4 6l3.6 3.4L27.6 6l-1.8 5.6L30.4 10z" fill="#5DA352"/>
+    <ellipse cx="18" cy="23" rx="1.4" ry="2" fill="#FFE7A0"/>
+    <ellipse cx="24" cy="21.5" rx="1.4" ry="2" fill="#FFE7A0"/>
+    <ellipse cx="30" cy="23" rx="1.4" ry="2" fill="#FFE7A0"/>
+    <ellipse cx="20.8" cy="29.5" rx="1.4" ry="2" fill="#FFE7A0"/>
+    <ellipse cx="27.2" cy="29.5" rx="1.4" ry="2" fill="#FFE7A0"/>
+    <ellipse cx="24" cy="36" rx="1.4" ry="2" fill="#FFE7A0"/>
+  </svg>`;
+
   const CHEVRON_SVG = '<svg class="video-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 
   /* ── 데이터 조회 · 저장 ─────────────────────────────────────────────── */
@@ -148,6 +159,11 @@
   function acornRow(n) {
     return Array.from({ length: n }, () => ACORN_SVG).join('');
   }
+  function berryRow(n, goneCount = 0) {
+    return Array.from({ length: n }, (_, i) => (
+      i >= n - goneCount ? BERRY_SVG.replace('class="ico-berry"', 'class="ico-berry is-gone"') : BERRY_SVG
+    )).join('');
+  }
 
   function renderVisual(v) {
     if (!v) return '';
@@ -176,6 +192,40 @@
           <div class="compare-row"><span class="compare-label" aria-hidden="true">호빵</span><div class="item-row">${bunRow(v.buns || 0)}</div></div>
           <div class="compare-row"><span class="compare-label" aria-hidden="true">도토리</span><div class="item-row">${acornRow(v.acorns || 0)}</div></div>
         </div>
+      </div>`;
+    }
+    if (v.type === 'tenBerries') {
+      const filled = v.filled || 0;
+      const total = v.total || 10;
+      const slots = Array.from({ length: Math.max(total - filled, 0) }, () => '<span class="berry-slot" aria-hidden="true"></span>').join('');
+      return `<div class="visual">
+        <div class="item-row ten-row" role="img" aria-label="딸기 ${filled}개와 빈자리 ${total - filled}개">${berryRow(filled)}${slots}</div>
+      </div>`;
+    }
+    if (v.type === 'addBerries') {
+      return `<div class="visual">
+        <div class="add-scene" role="img" aria-label="딸기 ${v.a}개 더하기 딸기 ${v.b}개">
+          <div class="item-row">${berryRow(v.a || 0)}</div>
+          <span class="plus-sign" aria-hidden="true">+</span>
+          <div class="item-row">${berryRow(v.b || 0)}</div>
+        </div>
+      </div>`;
+    }
+    if (v.type === 'takeBerries') {
+      const total = v.total || 0;
+      const eaten = v.eaten || 0;
+      return `<div class="visual">
+        <div class="item-row" role="img" aria-label="딸기 ${total}개 중 ${eaten}개를 먹음">${berryRow(total, eaten)}</div>
+      </div>`;
+    }
+    if (v.type === 'baskets') {
+      const labels = v.labels || [];
+      const cols = (v.counts || []).map((n, i) => `<div class="basket-col" role="img" aria-label="${labels[i] || (i + 1)}번 바구니 딸기 ${n}개">
+          <div class="item-row">${berryRow(n)}</div>
+          <span class="basket-label" aria-hidden="true">${esc(labels[i] || '')}</span>
+        </div>`).join('');
+      return `<div class="visual">
+        <div class="basket-row">${cols}</div>
       </div>`;
     }
     return '';

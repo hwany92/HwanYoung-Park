@@ -473,7 +473,7 @@
     const r = sec.illustration;
     if (!r || !r.image) return '';
     return `<figure class="section-banner">
-        <img src="${esc(r.image)}"${r.imageSmall ? ` srcset="${esc(r.imageSmall)} 480w, ${esc(r.image)} 900w" sizes="(min-width: 720px) 560px, 320px"` : ''} width="900" height="900" alt="${esc(r.imageAlt || '')}" decoding="async">
+        <img src="${esc(r.image)}"${r.imageSmall ? ` srcset="${esc(r.imageSmall)} 480w, ${esc(r.image)} 900w" sizes="(min-width: 720px) 560px, min(86vw, 560px)"` : ''} width="900" height="900" alt="${esc(r.imageAlt || '')}" decoding="async">
       </figure>`;
   }
 

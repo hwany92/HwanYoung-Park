@@ -936,3 +936,63 @@ input { font: inherit; }
   body { background: #fff; }
   .q-card, .reading-card { box-shadow: none; break-inside: avoid; }
 }
+
+/* ── 08편: 소원 등 그림 · 미니 지문 · 원탭 받침 고르기 ─────────────────── */
+.q-passage {
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 9px;
+  margin: 12px 0 0; padding: 11px 13px;
+  border-radius: 15px;
+  background: linear-gradient(180deg, #FFFDF7 0%, #FFF8EC 100%);
+  border: 1.5px solid #F1E3C9;
+  color: #3A4350;
+  font-size: 15.5px; font-weight: 600; line-height: 1.55;
+}
+.q-passage .badge-mini { background: #C8813A; }
+.ico-lantern { width: 34px; height: 34px; flex: none; }
+.ico-lantern.is-gone { filter: grayscale(.8); opacity: .38; }
+.lantern-row { max-width: 400px; gap: 4px; }
+.lantern-slot {
+  width: 26px; height: 31px; margin: 3px 1px; flex: none;
+  border-radius: 9px / 12px;
+  border: 2px dashed #B9D7F0; background: #fff;
+}
+.lantern-slot.is-question {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 38px; margin: 0 1px;
+  border-color: #A9C4DE; color: #8FA0B4;
+  font-size: 19px; font-weight: 900;
+}
+.lantern-groups { display: flex; justify-content: center; align-items: flex-end; flex-wrap: wrap; gap: 10px; width: 100%; }
+.lantern-group {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 10px 10px 7px; border-radius: 16px;
+  background: #FFFDF6; border: 1.5px solid #F0E4CC;
+}
+.lantern-group .item-row { max-width: 152px; gap: 3px; }
+.lantern-group .ico-lantern { width: 28px; height: 28px; }
+.section-banner {
+  margin: 14px 0 0; padding: 0; overflow: hidden;
+  border-radius: 22px;
+  border: 1.5px solid var(--line);
+  background: #EAF3FB;
+  box-shadow: var(--shadow-sm, 0 6px 18px rgba(24, 53, 84, .06));
+}
+.section-banner img { display: block; width: 100%; height: 168px; object-fit: cover; object-position: center 42%; }
+.bearing-words { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.bearing-word {
+  padding: 9px 12px; border-radius: 16px;
+  background: #FBFDFF; border: 1.5px solid #E4ECF6;
+  transition: border-color .15s, background .15s;
+}
+.bearing-word .bearing-row { margin-top: 0; justify-content: center; }
+.bearing-word.is-ok-row { border-color: var(--mint-strong); background: var(--mint-soft); }
+.bearing-word.is-wrong-row { border-color: var(--coral); background: var(--coral-soft); }
+@media (max-width: 560px) {
+  .section-banner img { height: 132px; }
+  .q-passage { font-size: 14.8px; padding: 10px 11px; }
+  .ico-lantern { width: 26px; height: 26px; }
+  .lantern-row { max-width: 300px; gap: 3px; }
+  .lantern-group { padding: 8px 7px 6px; }
+  .lantern-group .item-row { max-width: 122px; gap: 2px; }
+  .lantern-group .ico-lantern { width: 22px; height: 22px; }
+}

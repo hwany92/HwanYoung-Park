@@ -85,6 +85,24 @@
     <ellipse cx="24" cy="36" rx="1.4" ry="2" fill="#FFE7A0"/>
   </svg>`;
 
+  /* 소원 등 — tone: warm / yellow / orange / blue */
+  const LANTERN_TONES = {
+    warm: ['#F4B45C', '#D98B3A', '#FFE6B0'],
+    yellow: ['#F7D060', '#D9A62E', '#FFF3C4'],
+    orange: ['#E8802F', '#B95C1D', '#FFD2A3'],
+    blue: ['#9FC2E4', '#5C86B0', '#E6F2FB'],
+  };
+  function lanternSvg(tone = 'warm', extraClass = '') {
+    const t = LANTERN_TONES[tone] || LANTERN_TONES.warm;
+    return `<svg class="ico-lantern${extraClass ? ' ' + extraClass : ''}" viewBox="0 0 48 48" aria-hidden="true">
+      <ellipse cx="24" cy="27" rx="16" ry="16" fill="${t[2]}" opacity=".30"/>
+      <path d="M17.2 13.4c-6 5.2-6 19.4 0 24.6h13.6c6-5.2 6-19.4 0-24.6z" fill="${t[0]}" stroke="${t[1]}" stroke-width="1.6" stroke-linejoin="round"/>
+      <ellipse cx="24" cy="26" rx="6.2" ry="8.4" fill="${t[2]}" opacity=".92"/>
+      <rect x="16.2" y="10.4" width="15.6" height="3.6" rx="1.8" fill="${t[1]}"/>
+      <rect x="15" y="37.8" width="18" height="3.4" rx="1.7" fill="${t[1]}"/>
+    </svg>`;
+  }
+
   const CHEVRON_SVG = '<svg class="video-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 
   /* ── 데이터 조회 · 저장 ─────────────────────────────────────────────── */
@@ -218,6 +236,53 @@
         <div class="item-row" role="img" aria-label="딸기 ${total}개 중 ${eaten}개를 먹음">${berryRow(total, eaten)}</div>
       </div>`;
     }
+    if (v.type === 'lanternTen') {
+      const filled = v.filled || 0;
+      const total = v.total || 10;
+      const slots = Array.from({ length: Math.max(total - filled, 0) }, () => '<span class="lantern-slot" aria-hidden="true"></span>').join('');
+      const icons = Array.from({ length: filled }, () => lanternSvg('warm')).join('');
+      return `<div class="visual">
+        <div class="item-row lantern-row" role="img" aria-label="소원 등 ${filled}개와 빈자리 ${total - filled}개">${icons}${slots}</div>
+      </div>`;
+    }
+    if (v.type === 'lanternAdd') {
+      return `<div class="visual">
+        <div class="add-scene" role="img" aria-label="소원 등 ${v.a}개 더하기 ${v.b}개">
+          <div class="item-row">${Array.from({ length: v.a || 0 }, () => lanternSvg('warm')).join('')}</div>
+          <span class="plus-sign" aria-hidden="true">+</span>
+          <div class="item-row">${Array.from({ length: v.b || 0 }, () => lanternSvg('warm')).join('')}</div>
+        </div>
+      </div>`;
+    }
+    if (v.type === 'lanternTake') {
+      const total = v.total || 0;
+      const gone = v.gone || 0;
+      const icons = Array.from({ length: total }, (_, i) => (
+        i >= total - gone ? lanternSvg('warm', 'is-gone') : lanternSvg('warm')
+      )).join('');
+      return `<div class="visual">
+        <div class="item-row lantern-row" role="img" aria-label="소원 등 ${total}개 중 ${gone}개는 불이 꺼져 못 띄움">${icons}</div>
+      </div>`;
+    }
+    if (v.type === 'lanternGroups') {
+      const labels = v.labels || [];
+      const cols = (v.counts || []).map((n, i) => `<div class="lantern-group" role="img" aria-label="${(labels[i] || (i + 1))}번 무리 소원 등 ${n}개">
+          <div class="item-row">${Array.from({ length: n }, () => lanternSvg('warm')).join('')}</div>
+          <span class="basket-label" aria-hidden="true">${esc(labels[i] || '')}</span>
+        </div>`).join('');
+      return `<div class="visual">
+        <div class="lantern-groups">${cols}</div>
+      </div>`;
+    }
+    if (v.type === 'lanternPattern') {
+      const tones = v.tones || [];
+      const icons = tones.map((t) => lanternSvg(t)).join('');
+      return `<div class="visual">
+        <div class="item-row lantern-row" role="img" aria-label="소원 등 색 순서 ${tones.map((t) => (t === 'yellow' ? '노랑' : t === 'orange' ? '주황' : t)).join(', ')} 다음은 물음표">
+          ${icons}<span class="lantern-slot is-question" aria-hidden="true">?</span>
+        </div>
+      </div>`;
+    }
     if (v.type === 'baskets') {
       const labels = v.labels || [];
       const cols = (v.counts || []).map((n, i) => `<div class="basket-col" role="img" aria-label="${labels[i] || (i + 1)}번 바구니 딸기 ${n}개">
@@ -303,6 +368,22 @@
         <div class="check-row"><button class="btn-check" type="button" data-check="${esc(q.id)}">확인</button></div>`;
     }
 
+    if (q.type === 'bearing') {
+      const words = (q.words || []).map((w, wi) => {
+        const wordText = esc(w.text);
+        const letters = (w.letters || []).map((ch, li) => `<button class="letter" type="button" data-word="${wi}" data-letter="${li}" aria-pressed="false" aria-label="${wordText}의 ${esc(ch)}"><span class="letter-char">${esc(ch)}</span><span class="letter-ring" aria-hidden="true"></span></button>`).join('');
+        return `<div class="bearing-word" data-word="${wi}">
+          <div class="bearing-row" role="group" aria-label="${wordText}에서 받침이 있는 글자를 눌러 ○표 하기">
+            <span class="bearing-label">○표</span>
+            ${letters}
+          </div>
+        </div>`;
+      }).join('');
+      return `${q.guide ? `<div class="q-guide"><span class="badge-mini">보기</span><span>${esc(q.guide)}</span></div>` : ''}
+        <div class="bearing-words">${words}</div>
+        <div class="check-row"><button class="btn-check" type="button" data-check="${esc(q.id)}">확인</button></div>`;
+    }
+
     if (q.type === 'clock') {
       const guide = q.guide ? `<div class="q-guide"><span class="badge-mini">보기</span><span>${esc(q.guide)}</span></div>` : '';
       const blocks = (q.clocks || []).map((c, ci) => `<div class="clock-block" data-clock="${ci}">
@@ -322,6 +403,11 @@
     return '';
   }
 
+  function passageHtml(q) {
+    if (!q.passage) return '';
+    return `<div class="q-passage"><span class="badge-mini">지문</span><span>${esc(q.passage)}</span></div>`;
+  }
+
   function questionCardHtml(q) {
     const hint = q.hint
       ? `<div class="q-hint" id="hint-${esc(q.id)}" hidden><strong>💡 힌트</strong>${esc(q.hint)}</div>`
@@ -335,6 +421,7 @@
         <h3 class="q-prompt" id="qp-${esc(q.id)}">${esc(q.prompt)}</h3>
         <span class="q-star" aria-label="아직 모은 별이 아니에요" title="다 풀면 색칠!">☆</span>
       </div>
+      ${passageHtml(q)}
       ${questionBodyHtml(q)}
       <div class="q-foot">
         ${hintBtn}
@@ -359,6 +446,14 @@
     </div>`;
   }
 
+  function sectionIllustrationHtml(sec) {
+    const r = sec.illustration;
+    if (!r || !r.image) return '';
+    return `<figure class="section-banner">
+        <img src="${esc(r.image)}"${r.imageSmall ? ` srcset="${esc(r.imageSmall)} 480w, ${esc(r.image)} 900w" sizes="(min-width: 720px) 560px, 320px"` : ''} width="900" height="900" alt="${esc(r.imageAlt || '')}" decoding="async">
+      </figure>`;
+  }
+
   function sectionHtml(section) {
     return `<section class="quest-section" id="section-${esc(section.id)}" data-section="${esc(section.id)}" aria-labelledby="sec-${esc(section.id)}-title">
       <div class="section-head">
@@ -369,6 +464,7 @@
         <h2 class="section-title" id="sec-${esc(section.id)}-title">${esc(section.title || '')}</h2>
       </div>
       ${section.reading ? readingHtml(section.reading) : ''}
+      ${sectionIllustrationHtml(section)}
       ${(section.questions || []).map(questionCardHtml).join('')}
     </section>`;
   }
@@ -577,7 +673,7 @@
   }
 
   function toggleLetter(btn) {
-    const wordEl = btn.closest('.trace-word');
+    const wordEl = btn.closest('.trace-word') || btn.closest('.bearing-word');
     const card = btn.closest('.q-card');
     if (!wordEl || !card || state.solved.includes(card.dataset.qid)) return;
     const pressed = btn.getAttribute('aria-pressed') === 'true';
@@ -634,6 +730,58 @@
       window.setTimeout(() => wordEls.forEach((w) => w.classList.remove('is-wrong-row')), 850);
       const names = wrongIdx.map((wi) => `'${(q.words || [])[wi].text}'`).join(', ');
       feedback(qid, `아직이에요. ${names} 낱말을 다시 살펴보세요. 받침이 있는 글자에만 동그라미를 해요.`, 'retry');
+      if (state.attempts[qid] >= 2) revealHint(qid);
+    }
+  }
+
+  function checkBearing(qid) {
+    const q = getQuestion(qid);
+    const card = document.getElementById(`q-${qid}`);
+    if (!q || !card || state.solved.includes(qid)) return;
+    const wordEls = $$('.bearing-word', card);
+    const wrongIdx = [];
+    wordEls.forEach((wEl, wi) => {
+      const word = (q.words || [])[wi];
+      if (!word) return;
+      let rowOk = true;
+      $$('.letter', wEl).forEach((b, li) => {
+        const pressed = b.getAttribute('aria-pressed') === 'true';
+        const should = (word.bearing || []).includes(li);
+        if (pressed !== should) rowOk = false;
+      });
+      wEl.classList.remove('is-wrong-row', 'is-ok-row');
+      if (rowOk) wEl.classList.add('is-ok-row');
+      else wrongIdx.push(wi);
+    });
+
+    if (wrongIdx.length === 0) {
+      wordEls.forEach((wEl, wi) => {
+        const word = (q.words || [])[wi];
+        $$('.letter', wEl).forEach((b) => {
+          const li = Number(b.dataset.letter);
+          b.disabled = true;
+          b.classList.remove('is-marked');
+          const on = (word.bearing || []).includes(li);
+          b.classList.toggle('is-correct-letter', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+        wEl.classList.remove('is-wrong-row');
+      });
+      const checkBtn = card.querySelector(`[data-check="${qid}"]`);
+      if (checkBtn) checkBtn.disabled = true;
+      solveQuestion(qid);
+    } else {
+      registerWrong(qid);
+      wrongIdx.forEach((wi) => {
+        const wEl = wordEls[wi];
+        if (!wEl) return;
+        wEl.classList.remove('is-wrong-row');
+        void wEl.offsetWidth;
+        wEl.classList.add('is-wrong-row');
+      });
+      window.setTimeout(() => wordEls.forEach((w) => w.classList.remove('is-wrong-row')), 850);
+      const names = wrongIdx.map((wi) => `‘${(q.words || [])[wi].text}’`).join(', ');
+      feedback(qid, `아직이에요. ${names} 낱말을 다시 살펴보세요. 받침이 있는 글자에만 ○표를 해요.`, 'retry');
       if (state.attempts[qid] >= 2) revealHint(qid);
     }
   }
@@ -942,6 +1090,21 @@
       });
       const btn = card.querySelector(`[data-check="${qid}"]`);
       if (btn) btn.disabled = true;
+    } else if (q.type === 'bearing') {
+      $$('.bearing-word', card).forEach((wEl, wi) => {
+        const word = (q.words || [])[wi];
+        if (!word) return;
+        $$('.letter', wEl).forEach((b) => {
+          const li = Number(b.dataset.letter);
+          const on = (word.bearing || []).includes(li);
+          b.disabled = true;
+          b.classList.remove('is-marked');
+          b.classList.toggle('is-correct-letter', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+      });
+      const btn = card.querySelector(`[data-check="${qid}"]`);
+      if (btn) btn.disabled = true;
     } else if (q.type === 'clock') {
       $$('.clock-block', card).forEach((block, i) => {
         $$('.choice', block).forEach((b) => {
@@ -1046,6 +1209,7 @@
           const q = getQuestion(qid);
           if (!q) return;
           if (q.type === 'trace') checkTrace(qid);
+          else if (q.type === 'bearing') checkBearing(qid);
           else if (q.type === 'clock') checkClock(qid);
           return;
         }

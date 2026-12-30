@@ -13,4 +13,14 @@
       <image:title>오늘의 한 장 학습자료실</image:title>
     </image:image>
   </url>
+  <url>
+    <loc>https://hwany92.github.io/HwanYoung-Park/play/hanja-7-2.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://hwany92.github.io/HwanYoung-Park/assets/previews/hanja-7-2-p1.webp</image:loc>
+      <image:title>한자 7급 퀘스트 2편 — 대한검정회 7급 마지막 5자 (江 年 白 中 靑)</image:title>
+    </image:image>
+  </url>
 </urlset>

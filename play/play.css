@@ -1002,3 +1002,63 @@ input { font: inherit; }
   .lantern-group .item-row { max-width: 122px; gap: 2px; }
   .lantern-group .ico-lantern { width: 22px; height: 22px; }
 }
+
+/* ── 한자 바로 풀기 (hanja-7-2) — 한자 카드 + 터치 짝맞추기 ─────────────── */
+.visual.hanja-visual {
+  flex-direction: column; gap: 4px;
+  padding: 16px 10px 14px;
+  background: linear-gradient(180deg, #FFFDF7 0%, #FFF6E5 100%);
+  border-color: #F0DCB8;
+}
+.hanja-visual-char {
+  font-family: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
+  font-size: clamp(68px, 14vw, 112px);
+  font-weight: 700;
+  line-height: 1.08;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+}
+.hanja-visual-sub { font-size: 15px; font-weight: 700; color: #7A5C2E; }
+
+.match-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: 8px 10px;
+  margin-top: 14px;
+}
+.match-col { display: grid; gap: 8px; align-content: start; }
+.match-item {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; min-height: 54px; padding: 8px 10px;
+  border-radius: 16px; background: #fff; border: 2px solid var(--line-strong);
+  color: var(--ink); font-size: 16.5px; font-weight: 800; line-height: 1.3;
+  text-align: center; word-break: keep-all;
+  transition: border-color .15s, background .15s, box-shadow .15s, transform .1s;
+}
+.match-item.is-hanja {
+  font-family: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
+  font-size: 28px; font-weight: 700; line-height: 1.1;
+}
+.match-item:hover:not(:disabled) { border-color: #9FD0F2; background: var(--bg-soft); }
+.match-item:active:not(:disabled) { transform: scale(.98); }
+.match-item.is-selected {
+  border-color: var(--brand); background: var(--brand-soft);
+  box-shadow: 0 0 0 3px rgba(45, 156, 219, .16);
+}
+.match-item.is-matched {
+  border-color: var(--mint-strong); background: var(--mint-soft); color: #0B6A43;
+}
+.match-item.is-wrong {
+  border-color: var(--coral); background: var(--coral-soft);
+  animation: shake .38s ease;
+}
+.match-item:disabled { cursor: default; opacity: 1; }
+.match-item.is-matched:disabled:hover { border-color: var(--mint-strong); background: var(--mint-soft); }
+
+@media (max-width: 560px) {
+  .match-grid { grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr); gap: 7px 8px; }
+  .match-item { min-height: 50px; padding: 6px 6px; font-size: 15px; }
+  .match-item.is-hanja { font-size: 26px; }
+}
+
+.nobr { white-space: nowrap; }

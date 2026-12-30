@@ -293,13 +293,19 @@
         <div class="basket-row">${cols}</div>
       </div>`;
     }
+    if (v.type === 'hanja') {
+      const sub = v.sub ? `<span class="hanja-visual-sub">${esc(v.sub)}</span>` : '';
+      return `<div class="visual hanja-visual" role="img" aria-label="한자 ${esc(v.char || '')}">
+        <span class="hanja-visual-char">${esc(v.char || '')}</span>${sub}
+      </div>`;
+    }
     return '';
   }
 
   /* ── 문제 HTML ──────────────────────────────────────────────────────── */
   function questionBodyHtml(q) {
     if (q.type === 'choice') {
-      const numeric = Boolean(q.visual);
+      const numeric = Boolean(q.visual) && q.visual.type !== 'hanja';
       const circled = ['①', '②', '③', '④', '⑤'];
       let html = '';
       if (q.guide) html += `<div class="q-guide"><span class="badge-mini">보기</span><span>${esc(q.guide)}</span></div>`;
@@ -311,6 +317,23 @@
         </button>`).join('')}
       </div>`;
       return html;
+    }
+
+    if (q.type === 'match') {
+      const left = (q.left || []).map((it, i) => {
+        const text = (it && typeof it === 'object') ? it.text : it;
+        const isHanja = Boolean(it && typeof it === 'object' && it.kind === 'hanja');
+        return `<button class="match-item match-left${isHanja ? ' is-hanja' : ''}" type="button" data-qid="${esc(q.id)}" data-match-left="${i}" aria-pressed="false">${esc(text)}</button>`;
+      }).join('');
+      const right = (q.right || []).map((it, j) => {
+        const text = (it && typeof it === 'object') ? it.text : it;
+        return `<button class="match-item match-right" type="button" data-qid="${esc(q.id)}" data-match-right="${j}" aria-pressed="false">${esc(text)}</button>`;
+      }).join('');
+      return `${q.guide ? `<div class="q-guide"><span class="badge-mini">보기</span><span>${esc(q.guide)}</span></div>` : ''}
+        <div class="match-grid" role="group" aria-label="${esc(q.prompt || '짝 맞추기')}">
+          <div class="match-col match-col-left">${left}</div>
+          <div class="match-col match-col-right">${right}</div>
+        </div>`;
     }
 
     if (q.type === 'text') {
@@ -630,6 +653,63 @@
       btn.classList.add('is-wrong');
       window.setTimeout(() => btn.classList.remove('is-wrong'), 750);
       feedback(qid, '아직이에요. 다시 한번 생각해 보고 골라 보세요.', 'retry');
+      if (state.attempts[qid] >= 2) revealHint(qid);
+    }
+  }
+
+  /* 터치 짝맞추기(match): 왼쪽 항목 → 오른쪽 항목을 차례로 눌러 짝을 만든다. */
+  function handleMatchClick(btn) {
+    const qid = btn.dataset.qid;
+    const q = getQuestion(qid);
+    const card = btn.closest('.q-card');
+    if (!q || !card || state.solved.includes(qid) || btn.classList.contains('is-matched')) return;
+    const grid = card.querySelector('.match-grid');
+    if (!grid) return;
+
+    if (btn.dataset.matchLeft !== undefined) {
+      const wasSelected = btn.classList.contains('is-selected');
+      grid.querySelectorAll('.match-left').forEach((b) => {
+        b.classList.remove('is-selected');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      if (!wasSelected) {
+        btn.classList.add('is-selected');
+        btn.setAttribute('aria-pressed', 'true');
+      }
+      return;
+    }
+
+    const leftBtn = grid.querySelector('.match-left.is-selected');
+    if (!leftBtn) {
+      feedback(qid, '먼저 왼쪽 항목을 누르고, 알맞은 짝을 눌러 주세요.', 'retry');
+      return;
+    }
+    const li = Number(leftBtn.dataset.matchLeft);
+    const rj = Number(btn.dataset.matchRight);
+    const want = Number((q.answer || [])[li]);
+
+    if (want === rj) {
+      leftBtn.classList.remove('is-selected');
+      leftBtn.classList.add('is-matched');
+      leftBtn.setAttribute('aria-pressed', 'false');
+      leftBtn.disabled = true;
+      btn.classList.add('is-matched');
+      btn.disabled = true;
+      btn.setAttribute('aria-pressed', 'true');
+      feedback(qid, '짝이 맞아요! 다음 짝을 이어 보세요.', 'ok');
+      const total = (q.left || []).length;
+      if (grid.querySelectorAll('.match-left.is-matched').length >= total) {
+        solveQuestion(qid);
+      }
+    } else {
+      registerWrong(qid);
+      leftBtn.classList.remove('is-selected');
+      leftBtn.setAttribute('aria-pressed', 'false');
+      btn.classList.remove('is-wrong');
+      void btn.offsetWidth;
+      btn.classList.add('is-wrong');
+      window.setTimeout(() => btn.classList.remove('is-wrong'), 750);
+      feedback(qid, '아직 짝이 아니에요. 그 한자의 훈과 음을 다시 떠올려 보세요.', 'retry');
       if (state.attempts[qid] >= 2) revealHint(qid);
     }
   }
@@ -1066,6 +1146,18 @@
         b.disabled = true;
         if (Number(b.dataset.choice) === Number(q.answer)) b.classList.add('is-correct');
       });
+    } else if (q.type === 'match') {
+      $$('.match-left', card).forEach((b) => {
+        b.disabled = true;
+        b.classList.remove('is-selected');
+        b.classList.add('is-matched');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      $$('.match-right', card).forEach((b) => {
+        b.disabled = true;
+        b.classList.add('is-matched');
+        b.setAttribute('aria-pressed', 'true');
+      });
     } else if (q.type === 'text') {
       const input = card.querySelector('.answer-input');
       if (input) {
@@ -1201,6 +1293,8 @@
         if (clearBtn) { clearTrace(clearBtn); return; }
         const letter = e.target.closest('.letter');
         if (letter) { toggleLetter(letter); return; }
+        const matchBtn = e.target.closest('.match-item');
+        if (matchBtn) { handleMatchClick(matchBtn); return; }
         const hintBtn = e.target.closest('[data-hint]');
         if (hintBtn) { toggleHint(hintBtn.dataset.hint); return; }
         const checkBtn = e.target.closest('[data-check]');

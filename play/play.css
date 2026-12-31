@@ -1003,6 +1003,37 @@ input { font: inherit; }
   .lantern-group .ico-lantern { width: 22px; height: 22px; }
 }
 
+/* ── 09편: 해맞이 배 그림 ─────────────────────────────────────────────── */
+.ico-boat { width: 34px; height: 34px; flex: none; }
+.ico-boat.is-gone { filter: grayscale(.8); opacity: .38; }
+.boat-row { max-width: 400px; gap: 4px; }
+.boat-slot {
+  width: 24px; height: 28px; margin: 3px 2px; flex: none;
+  border-radius: 10px 10px 13px 13px / 8px 8px 14px 14px;
+  border: 2px dashed #A9D2DA; background: #fff;
+}
+.boat-slot.is-question {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 38px; margin: 0 1px;
+  border-color: #9FC4CC; color: #8CA6AE;
+  font-size: 19px; font-weight: 900;
+}
+.boat-groups { display: flex; justify-content: center; align-items: flex-end; flex-wrap: wrap; gap: 10px; width: 100%; }
+.boat-group {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 10px 10px 7px; border-radius: 16px;
+  background: #F4FBFC; border: 1.5px solid #CFE7EB;
+}
+.boat-group .item-row { max-width: 152px; gap: 3px; }
+.boat-group .ico-boat { width: 28px; height: 28px; }
+@media (max-width: 560px) {
+  .ico-boat { width: 26px; height: 26px; }
+  .boat-row { max-width: 300px; gap: 3px; }
+  .boat-group { padding: 8px 7px 6px; }
+  .boat-group .item-row { max-width: 122px; gap: 2px; }
+  .boat-group .ico-boat { width: 22px; height: 22px; }
+}
+
 /* ── 한자 바로 풀기 (hanja-7-2) — 한자 카드 + 터치 짝맞추기 ─────────────── */
 .visual.hanja-visual {
   flex-direction: column; gap: 4px;
@@ -1039,6 +1070,7 @@ input { font: inherit; }
   font-family: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
   font-size: 28px; font-weight: 700; line-height: 1.1;
 }
+.match-item.is-emoji { font-size: 30px; line-height: 1; font-weight: 400; }
 .match-item:hover:not(:disabled) { border-color: #9FD0F2; background: var(--bg-soft); }
 .match-item:active:not(:disabled) { transform: scale(.98); }
 .match-item.is-selected {
@@ -1059,6 +1091,7 @@ input { font: inherit; }
   .match-grid { grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr); gap: 7px 8px; }
   .match-item { min-height: 50px; padding: 6px 6px; font-size: 15px; }
   .match-item.is-hanja { font-size: 26px; }
+  .match-item.is-emoji { font-size: 28px; }
 }
 
 .nobr { white-space: nowrap; }

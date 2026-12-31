@@ -16,6 +16,7 @@ sites/today-study/
 ├── js/app.js               materials.json을 불러와 탭·필터·검색·카드·미리보기 렌더링
 ├── data/materials.json     ★ 모든 자료 목록 (여기에 1항목 추가 = 사이트 자동 갱신)
 ├── play/                   패드·태블릿에서 앱 없이 바로 푸는 인터랙티브 학습지
+│   ├── today-09.html       09편 '아기 수달의 새해 첫 해맞이' 바로 풀기 (100% 원탭 선택형 · 문제 데이터 JSON 포함)
 │   ├── hanja-7-2.html      한자 7급 퀘스트 2편 바로 풀기 (한자 7급 마지막 5자 江·年·白·中·靑 · 100% 원탭 선택형 · 문제 데이터 JSON 포함)
 │   ├── today-08.html       08편 '아기 여우의 소원 등' 바로 풀기 (100% 원탭 선택형 · 문제 데이터 JSON 포함)
 │   ├── today-07.html       07편 '아기 곰의 겨울 딸기 농장' 바로 풀기 (문제 데이터 JSON 포함)
@@ -26,7 +27,7 @@ sites/today-study/
 │   ├── pdf/                내려받을 PDF 원본들
 │   ├── thumbs/             카드 썸네일 (600×800 webp, 3:4)
 │   ├── previews/           미리보기 대화상자용 페이지 이미지 (900px webp)
-│   ├── play/               바로 풀기용 삽화 (today-08-illus.webp, today-07-illus.webp, today-06-illus.webp · 900×900)
+│   ├── play/               바로 풀기용 삽화 (today-09-illus.webp, today-08-illus.webp, today-07-illus.webp, today-06-illus.webp · 900×900)
 │   ├── og-image.jpg        Open Graph 대표 이미지 (1200×630)
 │   ├── favicon.svg / favicon.png / apple-touch-icon.png
 ├── tools/build_assets.py   1차 자산 일괄 변환 스크립트 (초기 11종 생성용 기록)
@@ -113,10 +114,10 @@ python3 -m http.server 8000
 `play/` 폴더의 엔진(`play.css`·`play.js`)은 공용이고, 편별 내용은 각 HTML 안의
 `<script id="play-data" type="application/json">` 데이터로만 바뀐다.
 
-1. `play/today-08.html`을 복사해 `play/today-09.html`로 이름을 바꾼다.
-2. HTML의 `<title>`·meta·`#play-data` JSON만 09편 내용으로 바꾼다.
+1. `play/today-09.html`을 복사해 `play/today-10.html`로 이름을 바꾼다.
+2. HTML의 `<title>`·meta·`#play-data` JSON만 10편 내용으로 바꾼다.
    - **필수 UX 원칙(2026-12-29 사용자 확정)**: 쓰기·타이핑·펜이 필요한 문항은 넣지 않는다. 모든 문항은 **원탭 선택형**(O/X·3~4지선다·터치로 글자 고르기)이고, 각 문항 카드에 **1~2문장 미니 지문(`passage`)** 을 넣어 스크롤 없이 그 자리에서 푼다.
-   - `sections[].questions` 유형: `choice`(객관식)·`match`(터치 짝맞추기 — `left`·`right`·`answer`[왼쪽→오른쪽 index], 한자 7급 2편 신규)·`bearing`(받침 있는 글자를 눌러 ○표, 08편 신규)·`text`(단답 입력)·`trace`(따라 쓰기 canvas + 받침 ○표)·`clock`(SVG 시계 + 시각 고르기). `choice`의 `visual`은 `share`·`add`·`compare`(호빵·도토리), 07편의 `tenBerries`·`addBerries`·`takeBerries`·`baskets`(딸기), 08편의 `lanternTen`·`lanternAdd`·`lanternTake`·`lanternGroups`·`lanternPattern`(소원 등), 한자 7급 2편의 `hanja`(`char` 한자 카드, 세로 3·4지선다)를 지원한다.
+   - `sections[].questions` 유형: `choice`(객관식)·`match`(터치 짝맞추기 — `left`·`right`·`answer`[왼쪽→오른쪽 index], 한자 7급 2편 신규)·`bearing`(받침 있는 글자를 눌러 ○표, 08편 신규)·`text`(단답 입력)·`trace`(따라 쓰기 canvas + 받침 ○표)·`clock`(SVG 시계 + 시각 고르기). `choice`의 `visual`은 `share`·`add`·`compare`(호빵·도토리), 07편의 `tenBerries`·`addBerries`·`takeBerries`·`baskets`(딸기), 08편의 `lanternTen`·`lanternAdd`·`lanternTake`·`lanternGroups`·`lanternPattern`(소원 등), 09편의 `boatTen`·`boatAdd`·`boatTake`·`boatGroups`·`boatPattern`(해맞이 배 · `tones`: coral/sky/yellow), 한자 7급 2편의 `hanja`(`char` 한자 카드, 세로 3·4지선다)를 지원한다.
    - `sections[].illustration`(08편 신규): 삽화를 지문 없이 섹션 머리에 띠 그림으로 보여 준다(`image`·`imageSmall`·`imageAlt`).
    - `sections[].videos`: `{ id, title, channel, duration, note, afterQuestion, label }` — 해당 문제 아래에 접혀 있는 **📺 도움 영상 보기** 카드가 붙는다. `label`을 생략하면 `도움 영상 보기`, 같은 `afterQuestion`에 여러 개를 두면 순서대로 쌓인다.
    - `finaleVideos`: 별을 다 모으면 열리는 **🎬 다 풀고 함께 봐요** 카드의 영상 목록.

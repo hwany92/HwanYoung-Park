@@ -5,7 +5,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://hwany92.github.io/HwanYoung-Park/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -21,6 +21,16 @@
     <image:image>
       <image:loc>https://hwany92.github.io/HwanYoung-Park/assets/previews/hanja-7-2-p1.webp</image:loc>
       <image:title>한자 7급 퀘스트 2편 — 대한검정회 7급 마지막 5자 (江 年 白 中 靑)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://hwany92.github.io/HwanYoung-Park/play/today-09.html</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://hwany92.github.io/HwanYoung-Park/assets/previews/today-09-p1.webp</image:loc>
+      <image:title>오늘의 한 장 09편 — 아기 수달의 새해 첫 해맞이 &amp; 반짝반짝 해맞이 배 수학</image:title>
     </image:image>
   </url>
 </urlset>

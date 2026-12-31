@@ -103,6 +103,25 @@
     </svg>`;
   }
 
+  /* 해맞이 배 — tone: coral(분홍) / sky(하늘) / yellow(노랑) */
+  const BOAT_TONES = {
+    coral: ['#F28B7D', '#D0604A', '#FFE2D8'],
+    sky: ['#8FCBEA', '#4E97C4', '#E3F4FD'],
+    yellow: ['#F7C64F', '#D79A2A', '#FFF1C9'],
+  };
+  function boatSvg(tone = 'sky', extraClass = '') {
+    const t = BOAT_TONES[tone] || BOAT_TONES.sky;
+    return `<svg class="ico-boat${extraClass ? ' ' + extraClass : ''}" viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M6 41.5q3.3-2.6 6.6 0t6.6 0 6.6 0 6.6 0 6.6 0 6.6 0" fill="none" stroke="#9BD0DA" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>
+      <path d="M22 13.5 13 26h9z" fill="${t[2]}" stroke="${t[1]}" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M25 9 37.5 26H25z" fill="${t[0]}" stroke="${t[1]}" stroke-width="1.6" stroke-linejoin="round"/>
+      <line x1="23.5" y1="6" x2="23.5" y2="27" stroke="#8A6244" stroke-width="2" stroke-linecap="round"/>
+      <path d="M23.5 4 29.5 6.5 23.5 9z" fill="#E2603F"/>
+      <path d="M5 27h38l-4.5 8.1a2 2 0 0 1-1.7 1H11.2a2 2 0 0 1-1.7-1z" fill="#2E7D8A" stroke="#1B5661" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M8.2 29.6h31.6" fill="none" stroke="#86C5CF" stroke-width="1.2" stroke-linecap="round"/>
+    </svg>`;
+  }
+
   const CHEVRON_SVG = '<svg class="video-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 
   /* ── 데이터 조회 · 저장 ─────────────────────────────────────────────── */
@@ -283,6 +302,54 @@
         </div>
       </div>`;
     }
+    if (v.type === 'boatTen') {
+      const filled = v.filled || 0;
+      const total = v.total || 10;
+      const slots = Array.from({ length: Math.max(total - filled, 0) }, () => '<span class="boat-slot" aria-hidden="true"></span>').join('');
+      const icons = Array.from({ length: filled }, () => boatSvg('sky')).join('');
+      return `<div class="visual">
+        <div class="item-row boat-row" role="img" aria-label="해맞이 배 ${filled}척과 빈자리 ${total - filled}개">${icons}${slots}</div>
+      </div>`;
+    }
+    if (v.type === 'boatAdd') {
+      return `<div class="visual">
+        <div class="add-scene" role="img" aria-label="해맞이 배 ${v.a}척 더하기 ${v.b}척">
+          <div class="item-row">${Array.from({ length: v.a || 0 }, () => boatSvg('coral')).join('')}</div>
+          <span class="plus-sign" aria-hidden="true">+</span>
+          <div class="item-row">${Array.from({ length: v.b || 0 }, () => boatSvg('coral')).join('')}</div>
+        </div>
+      </div>`;
+    }
+    if (v.type === 'boatTake') {
+      const total = v.total || 0;
+      const gone = v.gone || 0;
+      const icons = Array.from({ length: total }, (_, i) => (
+        i >= total - gone ? boatSvg('yellow', 'is-gone') : boatSvg('yellow')
+      )).join('');
+      return `<div class="visual">
+        <div class="item-row boat-row" role="img" aria-label="해맞이 배 ${total}척 중 ${gone}척은 바람이 세서 못 나감">${icons}</div>
+      </div>`;
+    }
+    if (v.type === 'boatGroups') {
+      const labels = v.labels || [];
+      const cols = (v.counts || []).map((n, i) => `<div class="boat-group" role="img" aria-label="${(labels[i] || (i + 1))}번 무리 해맞이 배 ${n}척">
+          <div class="item-row">${Array.from({ length: n }, () => boatSvg('sky')).join('')}</div>
+          <span class="basket-label" aria-hidden="true">${esc(labels[i] || '')}</span>
+        </div>`).join('');
+      return `<div class="visual">
+        <div class="boat-groups">${cols}</div>
+      </div>`;
+    }
+    if (v.type === 'boatPattern') {
+      const tones = v.tones || [];
+      const names = { coral: '분홍', sky: '하늘', yellow: '노랑' };
+      const icons = tones.map((t) => boatSvg(t)).join('');
+      return `<div class="visual">
+        <div class="item-row boat-row" role="img" aria-label="해맞이 배 돛 색 순서 ${tones.map((t) => names[t] || t).join(', ')} 다음은 물음표">
+          ${icons}<span class="boat-slot is-question" aria-hidden="true">?</span>
+        </div>
+      </div>`;
+    }
     if (v.type === 'baskets') {
       const labels = v.labels || [];
       const cols = (v.counts || []).map((n, i) => `<div class="basket-col" role="img" aria-label="${labels[i] || (i + 1)}번 바구니 딸기 ${n}개">
@@ -327,7 +394,8 @@
       }).join('');
       const right = (q.right || []).map((it, j) => {
         const text = (it && typeof it === 'object') ? it.text : it;
-        return `<button class="match-item match-right" type="button" data-qid="${esc(q.id)}" data-match-right="${j}" aria-pressed="false">${esc(text)}</button>`;
+        const emojiOnly = /^[\p{Extended_Pictographic}\u2600-\u27BF\uFE0F\u200D\s]+$/u.test(String(text));
+        return `<button class="match-item match-right${emojiOnly ? ' is-emoji' : ''}" type="button" data-qid="${esc(q.id)}" data-match-right="${j}" aria-pressed="false">${esc(text)}</button>`;
       }).join('');
       return `${q.guide ? `<div class="q-guide"><span class="badge-mini">보기</span><span>${esc(q.guide)}</span></div>` : ''}
         <div class="match-grid" role="group" aria-label="${esc(q.prompt || '짝 맞추기')}">
@@ -709,7 +777,7 @@
       void btn.offsetWidth;
       btn.classList.add('is-wrong');
       window.setTimeout(() => btn.classList.remove('is-wrong'), 750);
-      feedback(qid, '아직 짝이 아니에요. 그 한자의 훈과 음을 다시 떠올려 보세요.', 'retry');
+      feedback(qid, '아직 짝이 아니에요. 다시 한번 생각해 보고 알맞은 짝을 골라 보세요.', 'retry');
       if (state.attempts[qid] >= 2) revealHint(qid);
     }
   }

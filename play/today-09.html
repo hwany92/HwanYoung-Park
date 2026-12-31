@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>아기 수달의 새해 첫 해맞이 · 바로 풀기 | 오늘의 한 장 09편</title>
+  <meta name="description" content="예비초·초1 무료 학습지 '오늘의 한 장' 09편 아기 수달의 새해 첫 해맞이를 아이패드·태블릿·폰에서 앱 설치 없이 바로 푸는 인터랙티브 학습지. 펜·타이핑 없이 손가락으로만 고르는 8문항, 자동 채점과 별 8개 모으기.">
+  <meta name="author" content="welcome-park">
+  <meta name="robots" content="index, follow">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#F3F9FF">
+  <link rel="canonical" href="https://hwany92.github.io/HwanYoung-Park/play/today-09.html">
+
+  <!-- Pretendard 고딕 폰트 (메인 사이트와 같은 폰트) -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon.png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="play.css?v=20261231a">
+</head>
+<body class="play-body">
+  <a class="skip-link" href="#play-main">본문 바로가기</a>
+
+  <!-- ── 상단 고정 바: 목록 · 진행 막대 · 별 카운터 ───────────────────── -->
+  <header class="play-bar" id="play-bar">
+    <div class="play-bar-inner">
+      <a class="play-back" href="../index.html" aria-label="학습자료 목록으로 돌아가기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        <span>목록</span>
+      </a>
+      <div class="play-bar-title">
+        <span class="play-bar-stage">09편</span>
+        <span class="play-bar-name">아기 수달의 새해 첫 해맞이</span>
+      </div>
+      <div class="star-counter" id="star-counter" aria-live="polite" aria-label="모은 별 0개, 모두 8개">
+        <span class="star-icon" aria-hidden="true">★</span>
+        <span id="star-count">0</span><span class="star-total">/ 8</span>
+      </div>
+    </div>
+    <div class="progress-track" id="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" aria-label="학습 진행률">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </header>
+
+  <main id="play-main" class="play-main">
+    <!-- ── 인트로 ─────────────────────────────────────────────────────── -->
+    <section class="play-hero" aria-labelledby="play-title">
+      <p class="play-eyebrow"><span aria-hidden="true">★</span> 겨울방학 퀘스트 · 09단계</p>
+      <h1 id="play-title">아기 수달의 새해 첫 해맞이</h1>
+      <p class="play-sub">한글·읽기 + 해맞이 배 수학 · 예비초·초1 · 하루 10~15분</p>
+      <div class="play-chips">
+        <span class="play-chip">별 8개 모으기</span>
+        <span class="play-chip">손가락으로 콕콕 고르기</span>
+        <span class="play-chip">쓰기·타이핑 없이 바로 풀기</span>
+      </div>
+      <div class="star-board" id="star-board" aria-hidden="true">
+        <span class="star-slot">★</span><span class="star-slot">★</span><span class="star-slot">★</span><span class="star-slot">★</span><span class="star-slot">★</span><span class="star-slot">★</span><span class="star-slot">★</span><span class="star-slot">★</span>
+      </div>
+      <p class="star-board-note" id="star-board-note">문제를 맞히면 별이 하나씩 켜져요!</p>
+    </section>
+
+    <!-- ── 문제 영역 (play.js가 데이터로 그림) ─────────────────────────── -->
+    <div id="play-sections"></div>
+
+    <!-- ── 축하 배너 (별 8개를 모두 모으면 나타남) ─────────────────────── -->
+    <section class="celebration" id="celebration" hidden aria-labelledby="celeb-title">
+      <span class="celeb-badge">QUEST CLEAR!</span>
+      <h2 id="celeb-title">오늘의 퀘스트 클리어!</h2>
+      <p id="celeb-desc">해맞이 배 10척을 모두 바다로 띄웠어요! 별 8개를 다 모았어요.</p>
+      <div class="celeb-stars" aria-hidden="true">★ ★ ★ ★ ★ ★ ★ ★</div>
+      <div class="celeb-actions">
+        <a class="celeb-btn ghost" href="../assets/pdf/today-09.pdf" target="_blank" rel="noopener">🖨️ 인쇄용 PDF 열기</a>
+        <button class="celeb-btn ghost js-reset" type="button">🔄 다시 풀기</button>
+      </div>
+    </section>
+
+
+    <!-- ── 하단 버튼 ──────────────────────────────────────────────────── -->
+    <section class="play-actions" aria-label="학습지 마무리">
+      <a class="btn-main btn-pdf" href="../assets/pdf/today-09.pdf" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V4h12v5"/><path d="M6 18h12v3H6z"/><path d="M6 14H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-2"/></svg>
+        인쇄용 PDF 열기
+      </a>
+      <button class="btn-main btn-reset js-reset" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        다시 풀기
+      </button>
+      <a class="btn-main btn-list" href="../index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        목록으로 돌아가기
+      </a>
+    </section>
+  </main>
+
+  <footer class="play-footer">
+    <p>오늘의 한 장 학습자료실 · 09편 <strong>아기 수달의 새해 첫 해맞이</strong></p>
+    <p>가정 내 개인 학습용 무료 배포 · 무단 재배포·2차 수정·상업적 이용 금지 · 문의/협찬 <a href="mailto:welcome-park@naver.com">welcome-park@naver.com</a></p>
+  </footer>
+
+  <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+
+  <noscript>
+    <p class="noscript-note">이 페이지는 JavaScript를 켜야 문제를 풀 수 있어요. 인쇄용 PDF는 <a href="../assets/pdf/today-09.pdf">여기</a>에서 내려받을 수 있어요.</p>
+  </noscript>
+
+  <!-- ── 09편 데이터 (모든 문항이 손가락 원탭 선택형) ─────────────────── -->
+  <script id="play-data" type="application/json">
+  {
+    "id": "today-09",
+    "stage": "09편",
+    "title": "아기 수달의 새해 첫 해맞이",
+    "subtitle": "한글·읽기 + 해맞이 배 수학",
+    "grade": "예비초·초1",
+    "time": "하루 10~15분",
+    "pdf": "../assets/pdf/today-09.pdf",
+    "listUrl": "../index.html",
+    "totalStars": 8,
+    "sections": [
+      {
+        "id": "korean",
+        "quest": "QUEST 01",
+        "label": "한글 · 읽기",
+        "title": "아기 수달의 새해 첫 해맞이",
+        "illustration": {
+          "image": "../assets/play/today-09-illus.webp",
+          "imageSmall": "../assets/play/today-09-illus-480.webp",
+          "imageAlt": "바닷가 바위 위에서 동그란 털모자와 노란 목도리를 한 아기 수달과 친구들이 붉은 새해 해를 바라보며 손을 흔드는 그림"
+        },
+        "questions": [
+          {
+            "id": "k1",
+            "type": "choice",
+            "number": 1,
+            "passage": "새해 첫날, 아기 수달은 바닷가 바위에 올랐어요. 친구들과 함께 붉은 새해 해를 기다렸어요.",
+            "prompt": "글의 내용과 같은 것을 골라 보세요.",
+            "choices": [
+              "아기 수달은 여름 바다에서 수영을 했어요.",
+              "아기 수달은 친구들과 새해 해를 보았어요.",
+              "아기 수달은 모자를 쓰지 않았어요."
+            ],
+            "answer": 1,
+            "hint": "글에는 수영 이야기나 모자를 쓰지 않았다는 말이 없어요. 아기 수달이 한 일을 다시 찾아보세요.",
+            "success": "맞아요! 아기 수달은 친구들과 바닷가 바위에서 새해 해를 보았어요."
+          },
+          {
+            "id": "k2",
+            "type": "match",
+            "number": 2,
+            "passage": "아기 수달은 털모자를 머리에 쓰고 바닷가 바위에 올라갔어요. 눈앞에는 넓은 바다가 있고, 바다 위로 해가 올라와요.",
+            "prompt": "낱말과 그림을 이어 보세요.",
+            "guide": "왼쪽 낱말을 누르고, 알맞은 그림을 누르면 짝이 돼요.",
+            "left": ["해", "털모자", "바다"],
+            "right": ["🧢", "🌊", "☀️"],
+            "answer": [2, 0, 1],
+            "hint": "해는 하늘에서 반짝반짝, 털모자는 머리에 쓰는 것, 바다는 물결이 출렁이는 곳이에요.",
+            "success": "낱말과 그림을 잘 이었어요! 해 · 털모자 · 바다"
+          },
+          {
+            "id": "k3",
+            "type": "bearing",
+            "number": 3,
+            "passage": "받침은 글자 아래를 받쳐 주는 소리예요. ‘해’는 받침이 없고, ‘물’은 ㄹ, ‘집’은 ㅂ이 받침이에요.",
+            "prompt": "받침이 있는 글자를 모두 눌러서 ○표 하세요.",
+            "guide": "‘바다’처럼 받침이 없으면 ○표하지 않아요. 받침이 있는 글자만 눌러요.",
+            "words": [
+              { "text": "바다", "letters": ["바", "다"], "bearing": [] },
+              { "text": "수달", "letters": ["수", "달"], "bearing": [1] },
+              { "text": "목도리", "letters": ["목", "도", "리"], "bearing": [0] }
+            ],
+            "hint": "‘바다’는 받침이 없어요. ‘수달’은 ‘달’에, ‘목도리’는 ‘목’에만 받침이 있어요.",
+            "success": "받침을 정확히 찾았어요! 달 · 목"
+          }
+        ],
+        "videos": []
+      },
+      {
+        "id": "math",
+        "quest": "QUEST 02",
+        "label": "수학",
+        "title": "반짝반짝 해맞이 배 수학",
+        "questions": [
+          {
+            "id": "m1",
+            "type": "choice",
+            "number": 1,
+            "passage": "해맞이 배가 바다에 6척 떠 있어요.",
+            "prompt": "10척이 되려면 몇 척을 더 띄워야 할까요?",
+            "visual": { "type": "boatTen", "filled": 6, "total": 10 },
+            "choices": ["4척", "5척", "6척"],
+            "answer": 0,
+            "hint": "배 6척에 빈자리를 하나씩 짚어 10까지 세어 보세요. 남은 빈자리가 답이에요.",
+            "success": "맞아요! 6 + 4 = 10, 4척을 더 띄워야 해요."
+          },
+          {
+            "id": "m2",
+            "type": "choice",
+            "number": 2,
+            "passage": "아침에 해맞이 배 5척을 띄웠어요. 곧 3척을 더 띄웠어요.",
+            "prompt": "모두 몇 척일까요?",
+            "visual": { "type": "boatAdd", "a": 5, "b": 3 },
+            "choices": ["7척", "8척", "9척"],
+            "answer": 1,
+            "hint": "5척에 3척을 하나씩 더하며 8까지 세어 보세요.",
+            "success": "맞아요! 5 + 3 = 8, 모두 8척이에요."
+          },
+          {
+            "id": "m3",
+            "type": "choice",
+            "number": 3,
+            "passage": "해맞이 배 10척을 준비했는데 4척은 바람이 세서 못 나갔어요.",
+            "prompt": "바다에 나간 배는 몇 척일까요?",
+            "visual": { "type": "boatTake", "total": 10, "gone": 4 },
+            "choices": ["4척", "5척", "6척"],
+            "answer": 2,
+            "hint": "못 나간 4척은 흐리게 표시되어 있어요. 남은 배 6척을 세어 보세요.",
+            "success": "맞아요! 10 - 4 = 6, 바다에 나간 배는 6척이에요."
+          },
+          {
+            "id": "m4",
+            "type": "choice",
+            "number": 4,
+            "passage": "바다에 해맞이 배가 세 무리 떠 있어요. ① 6척 · ② 9척 · ③ 4척",
+            "prompt": "가장 적은 무리는 몇 번째일까요?",
+            "visual": { "type": "boatGroups", "counts": [6, 9, 4], "labels": ["①", "②", "③"] },
+            "choices": ["1번째", "2번째", "3번째"],
+            "answer": 2,
+            "hint": "6 · 9 · 4 중에서 가장 작은 수를 찾아보세요.",
+            "success": "정확해요! ③번째 무리에 4척으로 가장 적어요."
+          },
+          {
+            "id": "m5",
+            "type": "choice",
+            "number": 5,
+            "passage": "배의 돛 색이 분홍 · 하늘 · 분홍 · 하늘 · 분홍 순서로 지나가요.",
+            "prompt": "다음에는 무슨 색 돛이 올까요?",
+            "visual": { "type": "boatPattern", "tones": ["coral", "sky", "coral", "sky", "coral"] },
+            "choices": ["분홍", "하늘", "노랑"],
+            "answer": 1,
+            "hint": "분홍 다음에는 꼭 하늘이 와요. 두 색이 번갈아 나오는 규칙이에요.",
+            "success": "맞아요! 분홍과 하늘이 번갈아 나오니까 다음은 하늘색이에요."
+          }
+        ],
+        "videos": []
+      }
+    ],
+    "finaleVideos": []
+  }
+  </script>
+  <script src="play.js?v=20261231a" defer></script>
+</body>
+</html>

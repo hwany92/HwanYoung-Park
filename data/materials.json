@@ -85,6 +85,39 @@
   ],
   "materials": [
     {
+      "id": "hanja-6-1",
+      "category": "hanja",
+      "stage": "6급 1편",
+      "title": "한자 6급 퀘스트 1편",
+      "subtitle": "대한검정회 6급 첫 6자 天·地·川·林·石·玉 — 훈음·선잇기·동그라미 3종 미션 · A4 3쪽",
+      "grade": "초1·초2",
+      "grades": [
+        "g1",
+        "g2"
+      ],
+      "subjects": [
+        "hanja"
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "한자 6급",
+        "대한검정회",
+        "초등 한자 무료 프린트",
+        "한자 급수",
+        "자연 한자",
+        "따라 쓰기",
+        "퀘스트"
+      ],
+      "thumb": "assets/thumbs/hanja-6-1.webp",
+      "pdf": "assets/pdf/hanja-6-1.pdf",
+      "play": "play/hanja-6-1.html",
+      "previews": [
+        "assets/previews/hanja-6-1-p1.webp",
+        "assets/previews/hanja-6-1-p2.webp",
+        "assets/previews/hanja-6-1-p3.webp"
+      ]
+    },
+    {
       "id": "today-09",
       "category": "today",
       "stage": "09편",

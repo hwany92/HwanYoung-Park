@@ -94,6 +94,20 @@ input, select { font: inherit; }
   color: var(--ink); line-height: 1.2;
 }
 .brand-name span { color: var(--brand); font-weight: 800; }
+.header-actions { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.header-install {
+  display: inline-flex; align-items: center; gap: 4px; flex: none;
+  height: 30px; padding: 0 9px 0 8px; border-radius: 6px;
+  background: var(--tint); color: var(--brand);
+  font-size: 12.5px; font-weight: 700; white-space: nowrap;
+  transition: background .15s, color .15s;
+}
+.header-install svg { width: 13px; height: 13px; flex: none; }
+.header-install:hover { background: var(--brand); color: #fff; }
+.header-install[hidden] { display: none; }
+@media (display-mode: standalone) {
+  .header-install { display: none !important; }
+}
 .header-arcade {
   display: inline-flex; align-items: center; gap: 5px; flex: none;
   height: 30px; padding: 0 2px;
@@ -332,7 +346,7 @@ input, select { font: inherit; }
 
 .card-thumb {
   position: relative;
-  aspect-ratio: 600 / 760;   /* 심플 커버(assets/covers, 600×760) 비율에 딱 맞춤 */
+  aspect-ratio: 700 / 480;   /* 몬스터디 v3 커버(assets/covers, 1400×960) 비율에 딱 맞춤 */
   background: var(--soft);
   overflow: hidden;
 }
@@ -349,39 +363,30 @@ input, select { font: inherit; }
   pointer-events: none;
 }
 
-/* 완료 표시: 미니 배지(✓ 완료) + 작은 완료 체크 버튼 */
+/* 완료 표시: 썸네일 우상단 미니 배지(✓ 완료) + 본문 배지 줄 우측 체크 아이콘 버튼(26×26) */
 .card.is-done { border-color: var(--brand); }
 .done-stamp {
   position: absolute; top: 6px; right: 6px; z-index: 2;
   display: inline-flex; align-items: center; gap: 2px;
-  height: 22px; padding: 0 6px; border-radius: 4px;
+  height: 22px; padding: 0 7px; border-radius: 4px;
   background: var(--brand); color: #fff;
   font-size: 11px; font-weight: 800; letter-spacing: -0.01em; line-height: 1;
   pointer-events: none; white-space: nowrap;
 }
 .done-stamp[hidden] { display: none; }
 .done-toggle {
-  position: absolute; right: 6px; bottom: 6px; z-index: 2;
-  display: inline-flex; align-items: center; gap: 3px;
-  height: 26px; padding: 0 8px 0 3px; border-radius: 6px;
-  background: rgba(255, 255, 255, .96);
-  border: 1px solid var(--line-2);
-  color: var(--ink-2); font-size: 11px; font-weight: 700;
+  flex: none; margin-left: auto;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 6px;
+  background: var(--bg); border: 1px solid var(--line-2);
+  color: #C8C8C8;
   transition: background .15s, border-color .15s, color .15s;
 }
 .done-toggle:hover { border-color: var(--brand); color: var(--brand); }
-.done-toggle-box {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 18px; height: 18px; border-radius: 4px;
-  background: var(--bg); border: 1px solid var(--line-2); color: var(--line-2);
-  transition: background .15s, border-color .15s, color .15s;
-}
-.done-toggle-box svg { width: 11px; height: 11px; }
+.done-toggle-box { display: inline-flex; align-items: center; justify-content: center; }
+.done-toggle-box svg { width: 13px; height: 13px; }
 .done-toggle[aria-pressed="true"] {
   background: var(--brand); border-color: var(--brand); color: #fff;
-}
-.done-toggle[aria-pressed="true"] .done-toggle-box {
-  background: var(--brand); border-color: rgba(255, 255, 255, .55); color: #fff;
 }
 
 /* 배지: 무채색 + 포인트 컬러 한 가지만 */
@@ -394,7 +399,7 @@ input, select { font: inherit; }
 .badge-cat { background: var(--tint); color: var(--brand); }
 .badge-stage { background: #F4F4F4; color: var(--ink-2); }
 .badge-inline { flex: none; }
-.card-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 6px; }
+.card-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 4px; }
 
 .card-body {
   display: flex; flex-direction: column; flex: 1;
@@ -751,6 +756,52 @@ input, select { font: inherit; }
   font-size: 12px; line-height: 1.5; color: var(--muted);
 }
 .pv-hint { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+
+/* ── 앱 설치 안내 대화상자 ([앱 추가] 버튼) ─────────────────────────── */
+.install-dialog {
+  width: min(360px, calc(100vw - 40px)); max-width: none;
+  padding: 0; border: 0; border-radius: 12px;
+  background: var(--bg); color: var(--ink);
+  overflow: hidden;
+}
+.install-dialog::backdrop { background: rgba(0, 0, 0, .45); }
+.install-dialog[open] { display: block; }
+.install-shell {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 24px 20px 18px; text-align: center;
+}
+.install-icon { width: 56px; height: 56px; border-radius: 14px; }
+.install-title { margin: 12px 0 0; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+.install-desc { margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.install-steps {
+  list-style: none; counter-reset: step;
+  width: 100%; margin: 16px 0 0; padding: 0;
+  display: flex; flex-direction: column; gap: 8px; text-align: left;
+}
+.install-steps[hidden] { display: none; }
+.install-steps li {
+  counter-increment: step;
+  display: flex; align-items: flex-start; gap: 9px;
+  padding: 9px 10px; border-radius: 8px;
+  background: var(--soft);
+  font-size: 13px; line-height: 1.45; color: var(--ink);
+}
+.install-steps li::before {
+  content: counter(step); flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--brand); color: #fff;
+  font-size: 11px; font-weight: 800;
+}
+.install-steps b { font-weight: 800; color: var(--brand); }
+.install-share { width: 15px; height: 15px; vertical-align: -3px; color: var(--brand); }
+.install-note { margin: 10px 0 0; font-size: 11.5px; color: var(--muted); }
+.install-note[hidden] { display: none; }
+.install-close {
+  width: 100%; height: 42px; margin-top: 16px; border-radius: 8px;
+  background: var(--brand); color: #fff; font-size: 14px; font-weight: 700;
+}
+.install-close:hover { background: var(--brand-strong); }
 
 /* ── 모바일 미세 조정 ─────────────────────────────────────────────────── */
 @media (max-width: 680px) {

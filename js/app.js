@@ -132,8 +132,8 @@
     if (btn) {
       const title = (card.querySelector('.card-title') || {}).textContent || '학습지';
       btn.setAttribute('aria-pressed', String(on));
-      btn.setAttribute('aria-label', `${title} ${on ? '완료 해제' : '완료로 표시'}`);
-      btn.title = on ? '완료 해제' : '완료로 표시';
+      btn.setAttribute('aria-label', `${title} ${on ? '완료 해제' : '완료 표시'}`);
+      btn.title = on ? '완료 해제' : '완료 표시';
     }
   }
 
@@ -310,18 +310,17 @@
     <article class="card${done ? ' is-done' : ''}" id="item-${esc(m.id)}" data-cat="${esc(m.category)}" data-id="${esc(m.id)}">
       <div class="card-thumb">
         <button class="thumb-btn" type="button" data-preview="${esc(m.id)}" aria-label="${esc(m.title)} 미리보기 크게 보기">
-          <img src="${esc(cover)}" alt="${esc(m.title)} 커버" width="600" height="760" loading="lazy" decoding="async">
+          <img src="${esc(cover)}" alt="${esc(m.title)} 커버" width="1400" height="960" loading="lazy" decoding="async">
         </button>
-        <span class="done-stamp" data-done-stamp${done ? '' : ' hidden'}>✅ 완료</span>
-        <button class="done-toggle" type="button" data-done-toggle="${esc(m.id)}" aria-pressed="${done}" aria-label="${esc(m.title)} ${done ? '완료 해제' : '완료로 표시'}" title="${done ? '완료 해제' : '완료로 표시'}">
-          <span class="done-toggle-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.6 4.6L19 7.4"/></svg></span>
-          <span class="done-toggle-text">완료</span>
-        </button>
+        <span class="done-stamp" data-done-stamp${done ? '' : ' hidden'}>✓ 완료</span>
       </div>
       <div class="card-body">
         <div class="card-tags">
           <span class="badge badge-cat">${esc(cat ? cat.label : m.category)}</span>
           <span class="badge badge-stage">${esc(m.stage)}</span>
+          <button class="done-toggle" type="button" data-done-toggle="${esc(m.id)}" aria-pressed="${done}" aria-label="${esc(m.title)} ${done ? '완료 해제' : '완료 표시'}" title="${done ? '완료 해제' : '완료 표시'}">
+            <span class="done-toggle-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.6 4.6L19 7.4"/></svg></span>
+          </button>
         </div>
         <h3 class="card-title">${esc(m.title)}</h3>
         <p class="card-desc">${esc(m.subtitle)}</p>

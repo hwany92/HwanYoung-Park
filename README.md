@@ -10,11 +10,14 @@
 
 ```
 sites/today-study/
-├── index.html              화면 (슬림 헤더·텍스트 탭바·한 줄 기록 바·접히는 필터/검색·카드 그리드·미리보기 대화상자·푸터)
+├── index.html              화면 (슬림 헤더·[앱 추가]·텍스트 탭바·한 줄 기록 바·접히는 필터/검색·카드 그리드·미리보기 대화상자·설치 안내 대화상자·푸터)
 ├── 404.html                GitHub Pages 404 페이지
+├── manifest.webmanifest    PWA 매니페스트 (name 엄마표학습지 · standalone · theme #5F0080 · 아이콘 192/512/maskable)
+├── sw.js                   경량 서비스워커 (앱 쉘 캐시 · 네트워크 우선 · materials.json 최신 우선 · 오프라인 폴백)
 ├── css/style.css           모든 스타일 (1안 초미니멀 · 마켓컬리풍 단일 포인트 컬러 #5F0080 · 모바일 2단 → 태블릿 3단 → 데스크톱 4단)
 ├── js/app.js               materials.json을 불러와 탭·필터·검색·카드·미리보기 렌더링
 ├── js/progress.js          공용 '내 공부 기록' 저장 모듈 (localStorage · 완료 목록·마지막 필터·미니게임 최고점수)
+├── js/pwa.js               서비스워커 등록 + [앱 추가] 버튼(beforeinstallprompt · iOS 공유→홈 화면에 추가 안내 · standalone이면 자동 숨김)
 ├── data/materials.json     ★ 모든 자료 목록 (여기에 1항목 추가 = 사이트 자동 갱신)
 ├── play/                   패드·태블릿에서 앱 없이 바로 푸는 인터랙티브 학습지 + 미니게임
 │   ├── arcade.html         미니게임 '별똥별 팡팡! 아케이드' (30초 스피드 · 단독 실행 · 외부 라이브러리 0 · 닉네임·등급 배지·우리 기기 TOP 5 랭킹 localStorage 저장)
@@ -26,21 +29,35 @@ sites/today-study/
 │   ├── today-08.html       08편 '아기 여우의 소원 등' 바로 풀기 (100% 원탭 선택형 · 문제 데이터 JSON 포함)
 │   ├── today-07.html       07편 '아기 곰의 겨울 딸기 농장' 바로 풀기 (문제 데이터 JSON 포함)
 │   ├── today-06.html       06편 '다람쥐의 도토리 호빵' 바로 풀기 (문제 데이터 JSON 포함)
-│   ├── play.css            바로 풀기 전용 스타일 (Pretendard + 스카이블루·버터옐로우·민트)
+│   ├── play.css            바로 풀기 전용 스타일 (Pretendard + 같은 초미니멀 팔레트: 순백·#FAFAFA·#222222·1px #E5E5E5 선·#5F0080)
 │   └── play.js             채점·별 모으기·따라 쓰기 canvas·도움 영상(유튜브 nocookie) 엔진
 ├── assets/
 │   ├── pdf/                내려받을 PDF 원본들
-│   ├── thumbs/             카드 썸네일 (600×800 webp, 3:4)
-│   ├── previews/           미리보기 대화상자용 페이지 이미지 (900px webp)
+│   ├── covers/             카드 커버 썸네일 (1400×960 webp · 몬스터디 v3 스타일 볼드 타이포 · A 다크차콜 / B 딥퍼플 / C 화이트 3변주)
+│   ├── thumbs/             (원본) A4 첫 쪽 축소 썸네일 (600×800 webp, 3:4) — cover가 없을 때만 대체용
+│   ├── previews/           미리보기 대화상자용 실제 A4 페이지 이미지 (900px webp)
+│   ├── icons/              PWA 앱 아이콘 (icon-180.png · icon-192.png · icon-512.png · icon-512-maskable.png · 딥퍼플 책+별)
 │   ├── play/               바로 풀기용 삽화 (today-10-illus.webp, today-09-illus.webp, today-08-illus.webp, today-07-illus.webp, today-06-illus.webp · 900×900)
+│   ├── banners/            진안홍삼 키즈 세트 카드·하단 배너
 │   ├── og-image.jpg        Open Graph 대표 이미지 (1200×630)
 │   ├── favicon.svg / favicon.png / apple-touch-icon.png
+├── tools/build_covers.py   카드 커버 18종 생성 스크립트 (몬스터디 v3 타이포: 자간 -2%·장평 98%·getbbox 정렬·한자 cmap 글리프 검증)
+├── tools/build_icons.py    PWA 앱 아이콘 4종 생성 스크립트
 ├── tools/build_assets.py   1차 자산 일괄 변환 스크립트 (초기 11종 생성용 기록)
 ├── robots.txt              검색 로봇 허용 + sitemap 주소
 ├── sitemap.xml             사이트맵 (lastmod 갱신 필요)
 ├── .nojekyll               GitHub Pages에서 Jekyll 처리 건너뛰기
 └── README.md               이 문서
 ```
+
+## PWA (0원 앱 설치 · 홈 화면에 추가)
+
+- `manifest.webmanifest` + `sw.js` + `assets/icons/*` + `js/pwa.js`로 앱처럼 설치할 수 있다(앱스토어·비용 없음).
+- 상단 헤더의 **[앱 추가]** 버튼: Android/Chrome은 `beforeinstallprompt`를 잡아 두었다가 클릭 시 네이티브 설치 팝업을 띄우고,
+  iPhone/Safari 등 prompt를 지원하지 않으면 `하단 공유(↑) → 홈 화면에 추가 → 추가` 안내 모달을 보여 준다.
+  이미 standalone(앱)으로 실행 중이면 버튼은 자동으로 숨는다.
+- 서비스워커는 앱 쉘(HTML·CSS·JS·manifest·아이콘)을 미리 캐시하고 **네트워크 우선**으로 받으며, `data/materials.json`은 항상 네트워크에서 최신을 먼저 받는다. 오프라인일 때만 캐시로 연다(PDF는 용량이 커서 캐시하지 않음).
+- 아이콘을 다시 만들려면 `python3 tools/build_icons.py`.
 
 ## 로컬에서 확인
 
@@ -67,7 +84,8 @@ python3 -m http.server 8000
 
 1. **PDF 복사** — `assets/pdf/`에 새 파일을 넣는다. 파일명은 영문·숫자 슬러그 권장
    (예: `today-07.pdf`, `hanja-7-2.pdf`, `ebs-history-02.pdf`). 한글 파일명도 되지만 링크 복사·공유 시 안전하게 영문을 쓴다.
-2. **썸네일 만들기** — 첫 쪽 미리보기 PNG를 위쪽 기준 3:4로 잘라 600×800 webp로 저장해 `assets/thumbs/`에 넣는다.
+2. **커버 만들기** — `tools/build_covers.py`의 `SPECS`에 그 id의 항목(변주 A/B/C · 배지 · 헤드라인 · 한자 6자 등)을 넣고
+   `python3 tools/build_covers.py --only <id>` 를 돌리면 `assets/covers/<id>.webp` (1400×960, 몬스터디 v3 스타일)가 나온다.
    (예: `today-07.webp`). 미리보기 대화상자에 여러 쪽을 보여 주려면 900px 폭 webp를 `assets/previews/`에 추가한다.
    → `tools/build_assets.py`의 `ITEMS` 표에 항목을 추가해 돌리면 PDF 복사·변환까지 한 번에 된다.
 3. **`data/materials.json`에 항목 추가** — `materials` 배열 맨 위에 아래 형식으로 1항목을 넣고,
@@ -132,7 +150,7 @@ python3 -m http.server 8000
 
 - 영상은 `youtube-nocookie.com/embed/{id}?rel=0&modestbranding=1`로만 넣고, 접혀 있을 때는 iframe을 비워 두었다가 펼칠 때만 불러온다.
 - 별 개수는 문제 수(또는 `totalStars`)를 따른다. 진행 상태는 브라우저 `localStorage`에 저장되어 새로고침해도 이어서 풀 수 있고, **다시 풀기**는 두 번 눌러 초기화한다.
-- 새 편 HTML을 만들 때는 아래 두 줄을 그대로 넣는다(공용 스크립트). 별을 다 모으면 이 학습지 `id`가 `momstudy-done-v1`에 저장되어 메인 카드에 `✅ 완료` 도장이 붙고, 완료한 학습지를 다시 열면 `이미 완료한 학습지예요 · 다시 풀어볼까요?` 안내가 뜬다. `다시 풀기`는 지금 화면만 비우고 완료 도장은 유지한다.
+- 새 편 HTML을 만들 때는 아래 두 줄을 그대로 넣는다(공용 스크립트). 별을 다 모으면 이 학습지 `id`가 `momstudy-done-v1`에 저장되어 메인 카드에 `✓ 완료` 배지가 붙고, 완료한 학습지를 다시 열면 `이미 완료한 학습지예요 · 다시 풀어볼까요?` 안내가 뜬다. `다시 풀기`는 지금 화면만 비우고 완료 도장은 유지한다.
   ```html
   <script src="../js/progress.js?v=20270101b" defer></script>
   <script src="play.js?v=20270101b" defer></script>
@@ -154,7 +172,7 @@ python3 -m http.server 8000
 
 - 메인 상단 **한 줄 공부 기록 바**: `📒 N/18 · ⭐ N · 🎮 최고 N`(아이콘은 단색 SVG) + 바 아래 2px 진행선(`#5F0080`) + 오른쪽 `[필터 · 검색]` 토글.
 - `[필터 · 검색]` 패널은 **기본 닫힘**. 누르면 검색창·정렬·학년 칩·결과 문구·`기록 초기화`가 부드럽게 펼쳐진다(과목 칩은 탭과 겹쳐 제거, `subject`는 저장 시 항상 `all`). 필터·검색이 적용된 상태면 접힌 채로도 토글이 `필터 (1)`로 바뀐다.
-- 각 카드의 작은 `✓ 완료` 버튼으로 종이 PDF로 푼 학습지도 직접 체크/해제할 수 있고, 완료한 카드에는 `✓ 완료` 미니 배지(포인트 컬러)가 붙는다.
+- 각 카드 본문 배지 줄 오른쪽의 작은 체크 아이콘 버튼(26×26, `aria-label="… 완료 표시"`)으로 종이 PDF로 푼 학습지도 직접 체크/해제할 수 있고, 완료하면 썸네일 우상단에 `✓ 완료` 미니 배지(`#5F0080`)와 카드 테두리 표시가 붙는다. (썸네일 글자를 가리지 않도록 버튼은 썸네일 밖에 둔다.)
 - `기록 초기화`는 완료 목록과 그 학습지들의 `todayStudy:play:<id>`(이어 풀기 상태)를 함께 지운다. 미니게임 최고 점수는 남는다.
 - 아케이드 점수 등급: `0~99 🌱 새싹` / `100~299 ⭐ 별 사냥꾼` / `300~599 🥇 골드` / `600~999 💎 다이아` / `1000+ 👑 별빛 마스터`. 0점은 랭킹에 남기지 않는다.
 - `data/materials.json`의 `categories[].upcoming: true`는 '아직 안내하지 않는 새 분류'로, 탭에 `준비 중`으로 표시되고 자료가 생기면 일반 탭이 된다(현재 `reading`: 국어 지문·읽기).
@@ -170,7 +188,9 @@ python3 -m http.server 8000
 
 - 과목 탭은 텍스트 탭 + 선택 시 `#5F0080` 굵은 글씨 + 2px 밑줄. 버튼·칩은 6~8px 라운드의 플랫 스타일(그림자 없음), 선택 시에만 `#5F0080` 단색 배경+흰 글씨.
 - 카드 배지·`NEW`·완료 표시는 무채색(`#F4F4F4`+`#555555`)과 `#5F0080`/`#F7F1FA`만 사용한다. 파랑·노랑·주황·초록 등 다른 유채색 금지.
-- `play/*.html`·`play/arcade.html`은 별도 `play.css`를 쓰므로 이 팔레트 적용 대상이 아니다.
+- `play/*.html` 바로 풀기 페이지도 같은 팔레트로 통일: 순백 배경 · `#FAFAFA` 보조면 · 차콜 `#222222` 본문 · 1px `#E5E5E5` 선 · 단일 포인트 `#5F0080`(+`#F7F1FA` 극소량). 알록달록한 배경·배지·그라데이션 버튼은 없다.
+- 바로 풀기 정답/오답 피드백: **정답** = `#5F0080` 실선 + `#F7F1FA` 배경 + `✓`, **오답** = 회색 점선 테두리 + `#FAFAFA` 배경 + `✗`(흔들림). 문제 그림(떡·복주머니·배·한자 등)은 내용이라 원래 색을 유지한다.
+- `play/arcade.html`(미니게임)은 별도 스타일을 쓰는 독립 페이지다.
 
 ## 저작권 문구
 

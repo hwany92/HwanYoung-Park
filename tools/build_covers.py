@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
-"""엄마표학습지 — 카드 커버 썸네일(1안 · 심플 커버형) 생성 스크립트
+"""엄마표학습지 — 카드 커버 썸네일(몬스터디 v3 스타일 · 볼드 타이포) 생성 스크립트
 
-  python3 tools/build_covers.py            # 19종 전부 → assets/covers/<id>.webp (600×760)
+  python3 tools/build_covers.py            # 18종 전부 → assets/covers/<id>.webp (1400×960)
   python3 tools/build_covers.py --only hanja-6-2
   python3 tools/build_covers.py --out /tmp/cover_test
 
-디자인 규칙 (2a82e63 초미니멀 팔레트 그대로)
-  · 순백 #FFFFFF · 연보라 #F7F1FA · 연회색 #F7F7F7 · 글자 #222/#666 · 선 #E5E5E5
-  · 유일한 포인트 컬러 #5F0080 (딥 퍼플) — 그 외 유채색 금지
-  · 600×760 (15:19 세로형). 카드 CSS `.card-thumb { aspect-ratio: 600 / 760; }` 와 짝.
-  · 상단 작은 라벨(1줄) + 중앙 큰 주인공 + 하단 짧은 제목(≤2줄) + 얇은 #5F0080 포인트 라인
-      - 한자 급수별(6종): 핵심 한자 6자 3×2 격자 (Noto Serif KR · 흰 타일)
-      - 한글·수학(10종): 수채화 삽화를 연보라 매트 안 둥근 사각형에 크게
-      - EBS 한국사(2종): 큼직한 키워드 타이포 + 타임라인 라인 아이콘
+디자인 규칙 (2a82e63 초미니멀 팔레트 그대로 · 몬스터디 v3 타이포 기준)
+  · 팔레트: 순백 #FFFFFF · 연보라 #F7F1FA · 연회색 #F7F7F7 · 차콜 #1A1A1A ·
+            단일 유채색 #5F0080 (딥 퍼플) + 그 옅은 톤 #D9A8E8/#E9D8F2
+  · 1400×960 (가로형 35:24 ≈ 700:480). 카드 CSS `.card-thumb { aspect-ratio: 700 / 480; }` 와 짝.
+  · 표지 3가지 명도 변주를 카드 순서에 맞춰 번갈아 배치
+      A = 다크 차콜(#1A1A1A) + 화이트/연보라 포인트
+      B = 딥 퍼플(#5F0080) + 화이트 볼드 타이포
+      C = 퓨어 화이트(#FFFFFF) + 딥 퍼플/차콜 강조 프레임
+  · 구도: ① 상단 좌측 작은 각진 배지(getbbox 픽셀 정중앙) ② 중앙~하단 거대한 2줄 헤드라인
+           (한 단어만 반전 컬러 강조 · 자간 -2% · 장평 98%) ③ 수채화 삽화는 우측 깔끔한 프레임
+  · 한자 급수별(6종): 초대형 2×3 글자(Noto Serif KR Black) + 아래 한 줄 카피
   · 원래 A4 학습지 미리보기(assets/thumbs·assets/previews)는 건드리지 않는다.
     카드 썸네일은 이 스크립트가 만드는 assets/covers/<id>.webp 를 쓴다.
 
@@ -21,221 +24,411 @@
   · 확인되지 않은 글자가 있으면 그리지 않고 오류로 멈춘다.
 
 새 회차를 추가할 때
-  1) 아래 SPECS에 그 id의 항목을 넣는다 (라벨·제목 줄바꿈·한자 6자 또는 EBS 키워드).
+  1) 아래 SPECS에 그 id의 항목을 넣는다 (variant A/B/C · 배지 · 헤드라인 · 한자 6자 등).
   2) python3 tools/build_covers.py --only <id>
   3) materials.json 항목에 "cover": "assets/covers/<id>.webp" 를 추가한다.
   · 'today' 분류는 assets/pdf/<id>.pdf 첫 쪽에 박힌 삽화를 자동으로 꺼내 쓴다.
-    PDF에 삽화가 없으면 assets/play/<id>-illus.webp → assets/play/<id>-illus-480.webp 순으로 찾는다.
+    PDF에 삽화가 없으면 assets/play/<id>-illustration.webp → assets/play/<id>-illus.webp 순으로 찾는다.
 """
 from __future__ import annotations
 
 import argparse
 import io
 import json
-import os
 import sys
+from functools import lru_cache
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent          # sites/today-study
 FONTS = ROOT.parent.parent / 'fonts'                    # /workspace/fonts
 OUT_DEFAULT = ROOT / 'assets' / 'covers'
 
 S = 2                    # 2배로 그린 뒤 LANCZOS로 줄여 획·곡선을 매끄럽게
-W, H = 600, 760
+W, H = 1400, 960
 
 # ── 팔레트 (2a82e63 팔레트만) ───────────────────────────────────────────────
 WHITE = (255, 255, 255)
 TINT = (247, 241, 250)          # #F7F1FA 연보라
 SOFT = (247, 247, 247)          # #F7F7F7 연회색
-INK = (34, 34, 34)              # #222222
-INK2 = (85, 85, 85)             # #555555
+CHAR = (26, 26, 26)             # #1A1A1A 차콜
+CHAR2 = (40, 40, 40)            # #282828
+INK = (26, 26, 26)
 MUTED = (118, 118, 118)         # #767676
 LINE = (229, 229, 229)          # #E5E5E5
 BRAND = (95, 0, 128)            # #5F0080 단일 포인트 컬러
-BRAND_SOFT = (233, 216, 242)    # 포인트 컬러의 아주 옅은 선용(타일 테두리)
+BRAND_LIGHT = (110, 13, 148)    # 딥 퍼플 그라데이션 밝은 쪽
+BRAND_DARK = (72, 0, 98)        # 딥 퍼플 그라데이션 어두운 쪽
+LAV = (217, 168, 232)           # #D9A8E8 연보라 포인트
+LAV_SOFT = (233, 216, 242)      # #E9D8F2
 
+_PRET_FILE = {'Black': 'Black', 'ExtraBold': 'ExtraBold', 'Bold': 'Bold',
+              'SemiBold': 'SemiBold', 'Medium': 'Medium'}
 PRET = FONTS / 'Pretendard-{}.otf'
 SERIF = FONTS / 'NotoSerifKR.ttf'
 
-_glyph_cache: dict[str, set[int]] = {}
+TRACKING = -0.02   # 자간 -2%
+HSCALE = 0.98      # 장평 98%
 
 
-def cmap_of(path: Path) -> set[int]:
-    key = str(path)
-    if key not in _glyph_cache:
-        from fontTools.ttLib import TTFont
-        f = TTFont(str(path), fontNumber=0, lazy=True)
-        _glyph_cache[key] = set(f.getBestCmap().keys())
-        f.close()
-    return _glyph_cache[key]
+def sc(v: float) -> int:
+    """디자인 px → S배 캔버스 px."""
+    return int(round(v * S))
+
+
+def bx(b) -> list[int]:
+    return [int(round(v * S)) for v in b]
+
+
+# ── 글꼴 ────────────────────────────────────────────────────────────────────
+@lru_cache(maxsize=None)
+def _cmap(path: str) -> frozenset[int]:
+    from fontTools.ttLib import TTFont
+    f = TTFont(path, fontNumber=0, lazy=True)
+    keys = frozenset(f.getBestCmap().keys())
+    f.close()
+    return keys
 
 
 def assert_glyphs(text: str, path: Path, label: str):
-    cmap = cmap_of(path)
+    cmap = _cmap(str(path))
     missing = sorted({ch for ch in text if ch.strip() and ord(ch) not in cmap})
     if missing:
         raise SystemExit(f'[글리프 없음] {label} "{text}" — {path.name}에 없는 글자: {" ".join(missing)}')
 
 
-def pf(weight: str, size: float) -> ImageFont.FreeTypeFont:
-    return ImageFont.truetype(str(PRET).format(weight), int(round(size * S)))
+@lru_cache(maxsize=None)
+def pf(weight: str, size: int) -> ImageFont.FreeTypeFont:
+    path = Path(str(PRET).format(_PRET_FILE[weight]))
+    return ImageFont.truetype(str(path), sc(size))
 
 
-def sf(size: float, weight: str = 'Bold') -> ImageFont.FreeTypeFont:
-    f = ImageFont.truetype(str(SERIF), int(round(size * S)))
-    f.set_variation_by_name(weight)
+@lru_cache(maxsize=None)
+def sf(size: int, wght: int = 900) -> ImageFont.FreeTypeFont:
+    f = ImageFont.truetype(str(SERIF), sc(size))
+    f.set_variation_by_axes([wght])
     return f
 
 
-# ── 글자 그리기 ─────────────────────────────────────────────────────────────
-def text_w(font, text, tracking=0.0):
-    return sum(font.getlength(ch) for ch in text) + tracking * S * max(0, len(text) - 1)
+# ── 글자 렌더 (자간 -2% · 장평 98% · getbbox 기준 정렬) ─────────────────────
+def render_runs(runs, font, size, tracking=TRACKING, hscale=HSCALE, stroke_width=0, stroke_fill=None):
+    """runs=[(text, rgb), ...] → 잉크(getbbox)만 잘라낸 RGBA 이미지."""
+    text = ''.join(t for t, _ in runs)
+    colors = []
+    for t, c in runs:
+        colors += [c] * len(t)
+    track_px = tracking * size * S
+    adv = [font.getlength(ch) for ch in text]
+    total = sum(adv) + track_px * max(0, len(text) - 1)
+    pad = int(size * S * 1.1) + stroke_width * S + 4
+    layer = Image.new('RGBA', (int(total) + pad * 2, int(size * S * 2.6) + pad * 2), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    x = float(pad)
+    base_y = pad + int(size * S * 1.35)
+    for i, ch in enumerate(text):
+        if not ch.isspace():
+            kw = {}
+            if stroke_width:
+                kw = dict(stroke_width=sc(stroke_width), stroke_fill=stroke_fill)
+            d.text((x, base_y), ch, font=font, fill=colors[i], anchor='ls', **kw)
+        x += adv[i] + track_px
+    bbox = layer.getbbox()
+    if bbox is None:
+        raise ValueError(f'빈 텍스트: {text!r}')
+    crop = layer.crop(bbox)
+    if hscale != 1.0:
+        crop = crop.resize((max(1, int(round(crop.width * hscale))), crop.height), Image.LANCZOS)
+    return crop
 
 
-def draw_center(draw, cx, cy, text, font, fill, tracking=0.0):
-    total = text_w(font, text, tracking)
-    x = cx * S - total / 2.0
-    for ch in text:
-        draw.text((x, cy * S), ch, font=font, fill=fill, anchor='lm')
-        x += font.getlength(ch) + tracking * S
-    return total / S
+def text_width(text: str, font, size: int, tracking=TRACKING, hscale=HSCALE) -> float:
+    track_px = tracking * size * S
+    advance = sum(font.getlength(ch) for ch in text) + track_px * max(0, len(text) - 1)
+    return advance * hscale / S
 
 
-def fit_font(weight, text, size, max_w, tracking=0.0, min_size=26):
-    s = size
+def fit_font(weight: str, text: str, max_w: float, max_size: int, min_size: int = 28):
+    s = max_size
     while s > min_size:
         f = pf(weight, s)
-        if text_w(f, text, tracking) / S <= max_w:
+        if text_width(text, f, s) <= max_w:
             return f, s
         s -= 1
     return pf(weight, min_size), min_size
 
 
+def key_runs(text: str, base, accent, key: str | None = None):
+    if not key or key not in text:
+        return [(text, base)]
+    i = text.index(key)
+    out = []
+    if i > 0:
+        out.append((text[:i], base))
+    out.append((key, accent))
+    if i + len(key) < len(text):
+        out.append((text[i + len(key):], base))
+    return out
+
+
+def put_ink(img: Image.Image, ink: Image.Image, x: float, y: float):
+    """잉크 이미지의 좌상단을 (x, y) 디자인 px에 정확히 붙인다."""
+    px, py = sc(x), sc(y)
+    # 캔버스 밖으로 잘려 나가지 않게 안전 클리핑
+    pw, ph = ink.size
+    cx0, cy0 = max(0, px), max(0, py)
+    cx1, cy1 = min(img.width, px + pw), min(img.height, py + ph)
+    if cx1 <= cx0 or cy1 <= cy0:
+        return
+    part = ink.crop((cx0 - px, cy0 - py, cx1 - px, cy1 - py))
+    img.alpha_composite(part, (cx0, cy0))
+
+
+def put_ink_bottom(img, ink, x, bottom_y):
+    put_ink(img, ink, x, bottom_y - ink.height / S)
+
+
+def put_ink_right(img, ink, right_x, top_y):
+    put_ink(img, ink, right_x - ink.width / S, top_y)
+
+
 # ── 도형 ────────────────────────────────────────────────────────────────────
-def rrect(draw, box, r, fill=None, outline=None, width=1.0):
+def gradient_bg(c1, c2, diag=0.55) -> Image.Image:
+    ys = np.linspace(0, 1, H * S)[:, None]
+    xs = np.linspace(0, 1, W * S)[None, :]
+    t = np.clip(xs * diag + ys * (1 - diag), 0, 1)
+    arr = np.zeros((H * S, W * S, 3), np.float64)
+    for i in range(3):
+        arr[:, :, i] = c1[i] + (c2[i] - c1[i]) * t
+    return Image.fromarray(arr.astype('uint8'), 'RGB').convert('RGBA')
+
+
+def overlay(img: Image.Image, fn) -> Image.Image:
+    ov = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    fn(ImageDraw.Draw(ov))
+    return Image.alpha_composite(img, ov)
+
+
+# ── 표지 변주 3종 ───────────────────────────────────────────────────────────
+VARIANTS = {
+    'A': dict(  # 다크 차콜 + 화이트/연보라
+        badge_bg=LAV, badge_fg=CHAR, base=WHITE, accent=LAV,
+        muted=(152, 152, 162), word=(150, 150, 160),
+        mat=WHITE, mat_outline=None, illus_shadow=True,
+    ),
+    'B': dict(  # 딥 퍼플 + 화이트 볼드 타이포
+        badge_bg=WHITE, badge_fg=BRAND, base=WHITE, accent=LAV,
+        muted=(228, 208, 242), word=(224, 202, 238),
+        mat=WHITE, mat_outline=None, illus_shadow=True,
+    ),
+    'C': dict(  # 퓨어 화이트 + 딥 퍼플/차콜 프레임
+        badge_bg=BRAND, badge_fg=WHITE, base=CHAR, accent=BRAND,
+        muted=MUTED, word=MUTED,
+        mat=WHITE, mat_outline=BRAND, illus_shadow=False,
+    ),
+}
+
+
+def make_bg(variant: str) -> Image.Image:
+    if variant == 'A':
+        img = gradient_bg(CHAR, CHAR2)
+        img = overlay(img, lambda d: (
+            d.ellipse(bx((1180 - 330, 150 - 330, 1180 + 330, 150 + 330)), outline=(255, 255, 255, 16), width=sc(4)),
+            d.ellipse(bx((-40 - 250, 900 - 250, -40 + 250, 900 + 250)), outline=(255, 255, 255, 11), width=sc(4)),
+        ))
+    elif variant == 'B':
+        img = gradient_bg(BRAND_LIGHT, BRAND_DARK)
+        img = overlay(img, lambda d: (
+            d.ellipse(bx((1140 - 340, 170 - 340, 1140 + 340, 170 + 340)), outline=(255, 255, 255, 30), width=sc(4)),
+            d.ellipse(bx((110 - 260, 880 - 260, 110 + 260, 880 + 260)), outline=(255, 255, 255, 20), width=sc(4)),
+        ))
+    else:
+        img = Image.new('RGBA', (W * S, H * S), WHITE + (255,))
+        img = overlay(img, lambda d: (
+            d.ellipse(bx((1180 - 300, 120 - 300, 1180 + 300, 120 + 300)), fill=TINT),
+            d.ellipse(bx((-20 - 200, 950 - 200, -20 + 200, 950 + 200)), fill=SOFT),
+        ))
+        img = overlay(img, lambda d: d.rounded_rectangle(
+            bx((22, 22, W - 22, H - 22)), radius=sc(30), outline=BRAND, width=sc(5)))
+    return img
+
+
+# ── 부품 ────────────────────────────────────────────────────────────────────
+def draw_badge(img: Image.Image, x: float, y: float, text: str, bg, fg,
+               size=36, pad_x=22, pad_y=13, radius=8):
+    """상단 좌측 작은 각진 배지 — 글자는 getbbox 기준 픽셀 정중앙."""
+    assert_glyphs(text, Path(str(PRET).format('Bold')), '배지')
+    font = pf('Bold', size)
+    ink = render_runs([(text, fg)], font, size, tracking=-0.01, hscale=1.0)
+    iw, ih = ink.width / S, ink.height / S
+    bw, bh = iw + pad_x * 2, ih + pad_y * 2
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle(bx((x, y, x + bw, y + bh)), radius=sc(radius), fill=bg)
+    put_ink(img, ink, x + (bw - iw) / 2, y + (bh - ih) / 2)
+    return bw, bh
+
+
+def draw_wordmark(img: Image.Image, variant: str):
+    color = VARIANTS[variant]['word']
+    text = '엄마표학습지'
+    assert_glyphs(text, Path(str(PRET).format('Bold')), '워드마크')
+    font = pf('Bold', 26)
+    ink = render_runs([(text, color)], font, 26, tracking=0.06, hscale=1.0)
+    put_ink_bottom(img, ink, W - 84 - ink.width / S, 918)
+
+
+def draw_timeline(img: Image.Image, x: float, cy: float, width: float, color, bg):
+    """EBS 한국사용 타임라인 라인 아이콘 (가운데 노드 채움)."""
+    d = ImageDraw.Draw(img)
+    th = 6
+    d.rounded_rectangle(bx((x, cy - th / 2, x + width, cy + th / 2)), radius=sc(th / 2), fill=color)
+    r = 12
+    for i, cxp in enumerate((x + r, x + width / 2, x + width - r)):
+        d.ellipse(bx((cxp - r, cy - r, cxp + r, cy + r)), fill=color)
+        if i != 1:
+            ri = r - 6
+            d.ellipse(bx((cxp - ri, cy - ri, cxp + ri, cy + ri)), fill=bg)
+
+
+def paste_illustration(img: Image.Image, illus: Image.Image, box, radius=40, mat=12,
+                       mat_color=WHITE, mat_outline=None, shadow=True):
     x0, y0, x1, y1 = box
-    draw.rounded_rectangle([x0 * S, y0 * S, x1 * S, y1 * S], radius=r * S,
-                           fill=fill, outline=outline, width=max(1, int(round(width * S))))
-
-
-def hairline_frame(draw, color=LINE, inset=20, r=24, width=1.2):
-    rrect(draw, (inset, inset, W - inset, H - inset), r, outline=color, width=width)
-
-
-def accent_line(draw, cy=563, w=44, h=5):
-    rrect(draw, (W / 2 - w / 2, cy - h / 2, W / 2 + w / 2, cy + h / 2), h / 2, fill=BRAND)
-
-
-def put_illus(canvas, im: Image.Image, box, r, inset_pct=0.025):
-    x0, y0, x1, y1 = [int(v * S) for v in box]
-    w, h = x1 - x0, y1 - y0
-    im = im.convert('RGB')
-    sw, sh = im.size
-    side = min(sw, sh)
-    ins = int(side * inset_pct)
-    im = im.crop(((sw - side) // 2 + ins, (sh - side) // 2 + ins,
-                  (sw + side) // 2 - ins, (sh + side) // 2 - ins)).resize((w, h), Image.LANCZOS)
-    mask = Image.new('L', (w, h), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, w - 1, h - 1], radius=r * S, fill=255)
-    canvas.paste(im, (x0, y0), mask)
-
-
-def draw_label(draw, text, cy=68, size=24, color=BRAND, tracking=1.6):
-    assert_glyphs(text, Path(str(PRET).format('Bold')), '라벨')
-    draw_center(draw, W / 2, cy, text, pf('Bold', size), color, tracking)
-
-
-def draw_title(draw, lines, cy=650, size=46, color=INK, tracking=-1.2, lh=58):
-    n = len(lines)
-    top = cy - (n * lh) / 2.0
-    for i, ln in enumerate(lines):
-        assert_glyphs(ln, Path(str(PRET).format('ExtraBold')), '제목')
-        f, _ = fit_font('ExtraBold', ln, size, 520, tracking)
-        draw_center(draw, W / 2, top + lh * i + lh / 2, ln, f, color, tracking)
-
-
-def icon_timeline(draw, cx, cy, color=BRAND, w=210):
-    """타임라인 라인 아이콘 — 가운데 노드가 채워진 점."""
-    x0, x1 = cx - w / 2, cx + w / 2
-    th = 2.4
-    draw.rounded_rectangle([x0 * S, (cy - th / 2) * S, x1 * S, (cy + th / 2) * S],
-                           radius=th * S / 2, fill=color)
-    r = 8
-    for i, px in enumerate((x0 + r, cx, x1 - r)):
-        b = [(px - r) * S, (cy - r) * S, (px + r) * S, (cy + r) * S]
-        if i == 1:
-            draw.ellipse(b, fill=color)
-        else:
-            draw.ellipse(b, fill=SOFT, outline=color, width=int(2.4 * S))
+    if shadow:
+        mask = Image.new('L', img.size, 0)
+        ImageDraw.Draw(mask).rounded_rectangle(
+            bx((x0 + 6, y0 + 14, x1 - 6, y1 + 14)), radius=sc(radius), fill=120)
+        mask = mask.filter(ImageFilter.GaussianBlur(sc(16)))
+        sh = Image.new('RGBA', img.size, (0, 0, 0, 0))
+        sh.putalpha(mask)
+        img.alpha_composite(sh)
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle(bx(box), radius=sc(radius), fill=mat_color)
+    inner = (x0 + mat, y0 + mat, x1 - mat, y1 - mat)
+    ix0, iy0, ix1, iy1 = bx(inner)
+    w, h = ix1 - ix0, iy1 - iy0
+    im = illus.convert('RGB')
+    sw, sh_ = im.size
+    side = min(sw, sh_)
+    im = im.crop(((sw - side) // 2, (sh_ - side) // 2, (sw + side) // 2, (sh_ + side) // 2))
+    im = im.resize((w, h), Image.LANCZOS)
+    layer = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    layer.paste(im, (0, 0))
+    a = Image.new('L', (w, h), 0)
+    ImageDraw.Draw(a).rounded_rectangle([0, 0, w - 1, h - 1], radius=sc(max(4, radius - mat)), fill=255)
+    layer.putalpha(a)
+    img.alpha_composite(layer, (ix0, iy0))
+    if mat_outline:
+        d = ImageDraw.Draw(img)
+        d.rounded_rectangle(bx(box), radius=sc(radius), outline=mat_outline, width=sc(2.5))
 
 
 # ── 커버 종류별 그리기 ──────────────────────────────────────────────────────
-def finish(img: Image.Image, out_path: Path):
-    img = img.resize((W, H), Image.LANCZOS)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    img.save(out_path, 'WEBP', quality=92, method=6)
+def cover_today(spec: dict, illus: Image.Image) -> Image.Image:
+    v = spec['variant']
+    V = VARIANTS[v]
+    img = make_bg(v)
+
+    # 우측 수채화 삽화 (깔끔한 라운드 프레임)
+    paste_illustration(img, illus, (996, 118, 1316, 438), radius=44, mat=12,
+                       mat_color=V['mat'], mat_outline=V['mat_outline'], shadow=V['illus_shadow'])
+
+    # 상단 좌측 배지
+    draw_badge(img, 84, 62, spec['label'], V['badge_bg'], V['badge_fg'])
+
+    # 거대한 2줄 헤드라인 (한 단어 반전 컬러) — 아래줄 바닥을 846에 고정하고 윗줄을 그 위에 쌓는다
+    l1, l2 = spec['l1'], spec['l2']
+    f1, s1 = fit_font('ExtraBold', l1, 1232, 150)
+    f2, s2 = fit_font('Black', l2, 1232, 230)
+    i1 = render_runs(key_runs(l1, V['base'], V['accent'], spec.get('k1')), f1, s1)
+    i2 = render_runs(key_runs(l2, V['base'], V['accent'], spec.get('k2')), f2, s2)
+
+    line2_bottom = 846
+    line2_top = line2_bottom - i2.height / S
+    line1_bottom = line2_top - 34
+    line1_top = line1_bottom - i1.height / S
+    put_ink(img, i2, 84, line2_top)
+    put_ink_bottom(img, i1, 84, line1_bottom)
+
+    # 큰 회차 숫자 + '편' — 헤드라인 윗줄 위 46px에 바닥을 맞춰 겹침 0
+    num = spec['num']
+    assert_glyphs(num + '편', Path(str(PRET).format('Black')), '회차 숫자')
+    nf, ns = fit_font('Black', num, 560, 360)
+    n_ink = render_runs([(num, V['accent'])], nf, ns, tracking=-0.03)
+    ef = pf('ExtraBold', 92)
+    e_ink = render_runs([('편', V['base'])], ef, 92, tracking=-0.02)
+    num_bottom = line1_top - 46
+    put_ink_bottom(img, n_ink, 84, num_bottom)
+    put_ink_bottom(img, e_ink, 84 + n_ink.width / S + 14, num_bottom - 4)
+
+    draw_wordmark(img, v)
+    return img
 
 
-def cover_today(spec, illus: Image.Image, out_path):
-    img = Image.new('RGB', (W * S, H * S), WHITE)
-    d = ImageDraw.Draw(img)
-    hairline_frame(d)
-    draw_label(d, spec['label'])
-    rrect(d, (82, 106, 518, 542), 42, fill=TINT)
-    put_illus(img, illus, (94, 118, 506, 530), 32)
-    d = ImageDraw.Draw(img)
-    accent_line(d)
-    draw_title(d, spec['title'])
-    finish(img, out_path)
+def cover_hanja(spec: dict) -> Image.Image:
+    v = spec['variant']
+    V = VARIANTS[v]
+    img = make_bg(v)
+    draw_badge(img, 84, 62, spec['label'], V['badge_bg'], V['badge_fg'])
 
-
-def cover_hanja(spec, out_path):
-    img = Image.new('RGB', (W * S, H * S), TINT)
-    d = ImageDraw.Draw(img)
-    draw_label(d, spec['label'])
     chars = spec['chars']
-    assert_glyphs(''.join(chars) + ''.join(spec.get('bonus', ())), SERIF, '한자')
-    cols, rows = 3, 2
-    tw, th, gx, gy = 160, 204, 14, 16
-    x0 = (W - (cols * tw + (cols - 1) * gx)) / 2
-    y0 = 106
-    f = sf(126, spec.get('weight', 'Bold'))
-    for i in range(6):
-        r, c = divmod(i, cols)
-        x = x0 + c * (tw + gx)
-        y = y0 + r * (th + gy)
-        if i < len(chars):
-            rrect(d, (x, y, x + tw, y + th), 22, fill=WHITE, outline=BRAND_SOFT, width=1.4)
-            d.text(((x + tw / 2) * S, (y + th / 2 + 1) * S), chars[i], font=f, fill=INK, anchor='mm')
-        elif spec.get('bonus'):
-            rrect(d, (x, y, x + tw, y + th), 22, fill=BRAND)
-            d.text(((x + tw / 2) * S, (y + th / 2 - 16) * S), spec['bonus'][0],
-                   font=pf('Black', 86), fill=WHITE, anchor='mm')
-            d.text(((x + tw / 2) * S, (y + th / 2 + 46) * S), spec['bonus'][1],
-                   font=pf('Bold', 25), fill=WHITE, anchor='mm')
-    accent_line(d)
-    draw_title(d, spec['title'])
-    finish(img, out_path)
+    assert_glyphs(chars, SERIF, '한자')
+    cols = 3
+    cell_w = 1232 / cols
+    cell_h, gap = 286, 24
+    grid_top = 148
+    row_cy = [grid_top + cell_h / 2, grid_top + cell_h + gap + cell_h / 2]
+    font = sf(264, 900)
+
+    if len(chars) == 6:
+        positions = [(c, r) for r in range(2) for c in range(3)]
+    elif len(chars) == 5:
+        positions = [(0, 0), (1, 0), (2, 0), (0.5, 1), (1.5, 1)]
+    else:
+        raise SystemExit(f'한자 개수(5 또는 6)가 아님: {chars}')
+    for ch, (c, r) in zip(chars, positions):
+        cx = 84 + cell_w * (c + 0.5)
+        cy = row_cy[r]
+        ink = render_runs([(ch, V['base'])], font, 264, tracking=0, hscale=1.0)
+        put_ink(img, ink, cx - ink.width / S / 2, cy - ink.height / S / 2)
+
+    # 아래 한 줄 카피 (한 단어 강조)
+    line = spec['line']
+    f_line, s_line = fit_font('Black', line, 940, 132)
+    li = render_runs(key_runs(line, V['base'], V['accent'], spec.get('key')), f_line, s_line)
+    put_ink_bottom(img, li, 84, 878)
+
+    draw_wordmark(img, v)
+    return img
 
 
-def cover_ebs(spec, out_path):
-    img = Image.new('RGB', (W * S, H * S), SOFT)
-    d = ImageDraw.Draw(img)
-    hairline_frame(d, color=(224, 224, 224))
-    draw_label(d, spec['label'])
-    icon_timeline(d, W / 2, 138)
-    for i, ln in enumerate(spec['hero']):
-        assert_glyphs(ln, Path(str(PRET).format('Black')), 'EBS 키워드')
-        f, _ = fit_font('Black', ln, spec.get('size', 140), 500, tracking=-3.0)
-        draw_center(d, W / 2, spec['hero_cy'][i], ln, f, INK, -3.0)
-    if spec.get('sub'):
-        assert_glyphs(spec['sub'], Path(str(PRET).format('SemiBold')), 'EBS 부제')
-        draw_center(d, W / 2, spec['sub_cy'], spec['sub'], pf('SemiBold', 30), MUTED, 0.4)
-    accent_line(d)
-    draw_title(d, spec['title'])
-    finish(img, out_path)
+def cover_ebs(spec: dict) -> Image.Image:
+    v = spec['variant']
+    V = VARIANTS[v]
+    img = make_bg(v)
+
+    draw_badge(img, 84, 62, spec['label'], V['badge_bg'], V['badge_fg'])
+    bg_approx = {'A': CHAR2, 'B': BRAND_DARK, 'C': WHITE}[v]
+    draw_timeline(img, 84, 214, 190, V['accent'], bg_approx)
+
+    l1, l2 = spec['l1'], spec['l2']
+    f1, s1 = fit_font('ExtraBold', l1, 1232, 175)
+    f2, s2 = fit_font('Black', l2, 1232, 320)
+    i1 = render_runs(key_runs(l1, V['base'], V['accent'], spec.get('k1')), f1, s1)
+    i2 = render_runs(key_runs(l2, V['base'], V['accent'], spec.get('k2')), f2, s2)
+
+    put_ink(img, i1, 84, 262)
+    put_ink(img, i2, 84, 262 + i1.height / S + 46)
+
+    cap = spec.get('caption')
+    if cap:
+        assert_glyphs(cap, Path(str(PRET).format('SemiBold')), '캡션')
+        cf = pf('SemiBold', 38)
+        ci = render_runs([(cap, V['muted'])], cf, 38, tracking=-0.01, hscale=1.0)
+        put_ink_bottom(img, ci, 84, 858)
+
+    draw_wordmark(img, v)
+    return img
 
 
 def illus_for(idr: str):
@@ -260,29 +453,52 @@ def illus_for(idr: str):
     return None
 
 
-# ── 커버 스펙 (id → 라벨 · 제목 줄 · 주인공) ────────────────────────────────
+# ── 커버 스펙 (표시 순서 = 최신순. variant A/B/C 를 번갈아 배치) ───────────────
 SPECS = [
-    dict(id='today-10', kind='today', label='한글·수학 · 10편', title=['아기 토끼의', '새해 떡국 잔치']),
-    dict(id='hanja-6-2', kind='hanja', label='한자 6급 · 2편', chars='牛馬羊犬魚耳', title=['한자 6급 퀘스트 2편']),
-    dict(id='hanja-6-1', kind='hanja', label='한자 6급 · 1편', chars='天地川林石玉', title=['한자 6급 퀘스트 1편']),
-    dict(id='today-09', kind='today', label='한글·수학 · 09편', title=['아기 수달의', '새해 첫 해맞이']),
-    dict(id='hanja-7-2', kind='hanja', label='한자 7급 · 2편', chars='江年白中靑', bonus=('50', '완성'), title=['한자 7급 퀘스트 2편']),
-    dict(id='today-08', kind='today', label='한글·수학 · 08편', title=['아기 여우의 소원 등']),
-    dict(id='today-07', kind='today', label='한글·수학 · 07편', title=['아기 곰의', '겨울 딸기 농장']),
-    dict(id='today-06', kind='today', label='한글·수학 · 06편', title=['다람쥐의', '도토리 호빵']),
-    dict(id='today-05', kind='today', label='한글·수학 · 05편', title=['작은 펭귄의', '빙판 썰매']),
-    dict(id='today-04', kind='today', label='한글·수학 · 04편', title=['눈사람의', '빨간 목도리']),
-    dict(id='today-03', kind='today', label='한글·수학 · 03편', title=['산타 마을의', '쿠키 배달']),
-    dict(id='ebs-1', kind='ebs', label='EBS 한국사 · 1강', hero=['소서노'], hero_cy=[300],
-         sub='두 나라를 세운', sub_cy=418, size=156, title=['역사가 술술 1강']),
-    dict(id='ebs-poster', kind='ebs', label='EBS 한국사 · 부록', hero=['한국사', '전체 연표'], hero_cy=[252, 372],
-         sub='삼국 지도 · 유물 사진', sub_cy=456, size=112, title=['유물 포스터']),
-    dict(id='hanja-7-1', kind='hanja', label='한자 7급 · 1편', chars='上下大小左右', title=['한자 7급 퀘스트 1편']),
-    dict(id='today-02', kind='today', label='한글·수학 · 02편', title=['붕어빵 가게의 비밀']),
-    dict(id='hanja-8', kind='hanja', label='한자 8급', chars='日月火水木金', title=['한자 8급 퀘스트']),
-    dict(id='today-01', kind='today', label='한글·수학 · 01편', title=['눈사람 마을의 비밀']),
-    dict(id='hanja-9', kind='hanja', label='한자 9급 입문', chars='一二三四五六', title=['한자 9급 입문 학습지']),
+    dict(id='today-10', kind='today', variant='B', label='한글·수학 · 10편', num='10',
+         l1='아기 토끼의', l2='새해 떡국 잔치', k2='떡국'),
+    dict(id='hanja-6-2', kind='hanja', variant='A', label='한자 6급 · 2편', chars='牛馬羊犬魚耳',
+         line='동물 친구 6자', key='동물'),
+    dict(id='hanja-6-1', kind='hanja', variant='B', label='한자 6급 · 1편', chars='天地川林石玉',
+         line='자연 한자 6자', key='자연'),
+    dict(id='today-09', kind='today', variant='A', label='한글·수학 · 09편', num='09',
+         l1='아기 수달의', l2='새해 첫 해맞이', k2='해맞이'),
+    dict(id='hanja-7-2', kind='hanja', variant='A', label='한자 7급 · 2편', chars='江年白中靑',
+         line='50자 완성!', key='완성'),
+    dict(id='today-08', kind='today', variant='C', label='한글·수학 · 08편', num='08',
+         l1='아기 여우의', l2='소원 등', k2='소원'),
+    dict(id='today-07', kind='today', variant='B', label='한글·수학 · 07편', num='07',
+         l1='아기 곰의', l2='겨울 딸기 농장', k2='딸기'),
+    dict(id='today-06', kind='today', variant='A', label='한글·수학 · 06편', num='06',
+         l1='다람쥐의', l2='도토리 호빵', k2='호빵'),
+    dict(id='today-05', kind='today', variant='C', label='한글·수학 · 05편', num='05',
+         l1='작은 펭귄의', l2='빙판 썰매', k2='썰매'),
+    dict(id='today-04', kind='today', variant='B', label='한글·수학 · 04편', num='04',
+         l1='눈사람의', l2='빨간 목도리', k2='목도리'),
+    dict(id='today-03', kind='today', variant='A', label='한글·수학 · 03편', num='03',
+         l1='산타 마을의', l2='쿠키 배달', k2='쿠키'),
+    dict(id='ebs-1', kind='ebs', variant='C', label='EBS 한국사 · 1강',
+         l1='두 나라를 세운', l2='소서노', k2='소서노', caption='역사가 술술 1강 · 활동지 + 연표 + 유물 사진'),
+    dict(id='ebs-poster', kind='ebs', variant='A', label='EBS 한국사 · 부록',
+         l1='한국사 전체 연표', l2='유물 포스터', k1='연표',
+         caption='벽에 붙이는 연표 · 삼국 지도 · 유물 사진'),
+    dict(id='hanja-7-1', kind='hanja', variant='C', label='한자 7급 · 1편', chars='上下大小左右',
+         line='반대 한자 6자', key='반대'),
+    dict(id='today-02', kind='today', variant='C', label='한글·수학 · 02편', num='02',
+         l1='붕어빵 가게의', l2='비밀', k2='비밀'),
+    dict(id='hanja-8', kind='hanja', variant='B', label='한자 8급', chars='日月火水木金',
+         line='8급 배정한자 30자', key='30자'),
+    dict(id='today-01', kind='today', variant='B', label='한글·수학 · 01편', num='01',
+         l1='눈사람 마을의', l2='비밀', k2='비밀'),
+    dict(id='hanja-9', kind='hanja', variant='A', label='한자 9급 입문', chars='一二三四五六',
+         line='숫자 한자 6자', key='숫자'),
 ]
+
+
+def finish(img: Image.Image, out_path: Path):
+    img = img.convert('RGB').resize((W, H), Image.LANCZOS)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path, 'WEBP', quality=90, method=6)
 
 
 def main():
@@ -297,6 +513,9 @@ def main():
     missing = [i for i in ids if i not in spec_ids]
     if missing:
         print(f'! SPECS에 없는 자료: {", ".join(missing)}', file=sys.stderr)
+    extra = [i for i in spec_ids if i not in ids]
+    if extra:
+        print(f'! materials.json에 없는 SPECS id: {", ".join(extra)}', file=sys.stderr)
 
     out_dir = Path(a.out)
     made = 0
@@ -304,7 +523,6 @@ def main():
         if a.only and sp['id'] != a.only:
             continue
         if sp['id'] not in ids:
-            print(f'! materials.json에 없는 id: {sp["id"]}', file=sys.stderr)
             continue
         out = out_dir / f'{sp["id"]}.webp'
         k = sp['kind']
@@ -312,15 +530,16 @@ def main():
             im = illus_for(sp['id'])
             if im is None:
                 raise SystemExit(f'[삽화 없음] {sp["id"]} — PDF 첫 쪽 삽화나 assets/play 일러스트가 필요합니다.')
-            cover_today(sp, im, out)
+            img = cover_today(sp, im)
         elif k == 'hanja':
-            cover_hanja(sp, out)
+            img = cover_hanja(sp)
         elif k == 'ebs':
-            cover_ebs(sp, out)
+            img = cover_ebs(sp)
         else:
             raise SystemExit(f'알 수 없는 kind: {k}')
+        finish(img, out)
         made += 1
-        print(f'  ✓ {sp["id"]:18s} → {out}')
+        print(f'  ✓ {sp["id"]:18s} [{sp["variant"]}] → {out}')
     print(f'완료 {made}장 · {out_dir}')
 
 

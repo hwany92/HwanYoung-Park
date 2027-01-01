@@ -231,14 +231,14 @@
       const y1 = (cy + r1 * Math.sin(rad)).toFixed(2);
       const x2 = (cx + r2 * Math.cos(rad)).toFixed(2);
       const y2 = (cy + r2 * Math.sin(rad)).toFixed(2);
-      ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${isHour ? '#1B2B3F' : '#A6BBD0'}" stroke-width="${isHour ? 3.2 : 1.6}" stroke-linecap="round"/>`;
+      ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${isHour ? '#222222' : '#BDBDBD'}" stroke-width="${isHour ? 3.2 : 1.6}" stroke-linecap="round"/>`;
     }
     let nums = '';
     for (let n = 1; n <= 12; n += 1) {
       const rad = ((n * 30) - 90) * Math.PI / 180;
       const x = (cx + 63 * Math.cos(rad)).toFixed(2);
       const y = (cy + 63 * Math.sin(rad)).toFixed(2);
-      nums += `<text x="${x}" y="${y}" dy="0.35em" text-anchor="middle" font-size="19" font-weight="800" fill="#1B2B3F">${n}</text>`;
+      nums += `<text x="${x}" y="${y}" dy="0.35em" text-anchor="middle" font-size="19" font-weight="800" fill="#222222">${n}</text>`;
     }
     const hourDeg = (((hour % 12) + (minute / 60)) * 30) - 90;
     const minDeg = (minute * 6) - 90;
@@ -249,13 +249,13 @@
     const mx = (cx + 52 * Math.cos(mRad)).toFixed(2);
     const my = (cy + 52 * Math.sin(mRad)).toFixed(2);
     return `<svg class="clock-svg" viewBox="0 0 200 200" role="img" aria-label="${esc(label)}">
-      <circle cx="100" cy="100" r="94" fill="#FFFFFF" stroke="#1B2B3F" stroke-width="5"/>
-      <circle cx="100" cy="100" r="85" fill="none" stroke="#E3EEF9" stroke-width="2"/>
+      <circle cx="100" cy="100" r="94" fill="#FFFFFF" stroke="#222222" stroke-width="5"/>
+      <circle cx="100" cy="100" r="85" fill="none" stroke="#EEEEEE" stroke-width="2"/>
       ${ticks}
       ${nums}
-      <line x1="100" y1="100" x2="${mx}" y2="${my}" stroke="#2D6E9E" stroke-width="6" stroke-linecap="round"/>
-      <line x1="100" y1="100" x2="${hx}" y2="${hy}" stroke="#1B2B3F" stroke-width="9" stroke-linecap="round"/>
-      <circle cx="100" cy="100" r="6.5" fill="#FFD93D" stroke="#1B2B3F" stroke-width="2.5"/>
+      <line x1="100" y1="100" x2="${mx}" y2="${my}" stroke="#5F0080" stroke-width="6" stroke-linecap="round"/>
+      <line x1="100" y1="100" x2="${hx}" y2="${hy}" stroke="#222222" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="100" cy="100" r="6.5" fill="#5F0080" stroke="#222222" stroke-width="2.5"/>
     </svg>`;
   }
 
@@ -532,9 +532,9 @@
 
     if (q.type === 'trace') {
       const swatches = [
-        ['#1B2B3F', '진한 남색 펜'],
-        ['#2D9CDB', '하늘색 펜'],
-        ['#E07A2F', '주황색 펜'],
+        ['#222222', '검정 펜'],
+        ['#5F0080', '보라 펜'],
+        ['#767676', '회색 펜'],
       ].map(([color, label]) => {
         const active = state.pen.color === color && !state.pen.eraser;
         return `<button class="swatch${active ? ' is-active' : ''}" type="button" data-color="${color}" style="--sw:${color}" aria-label="${label}" aria-pressed="${active}"></button>`;
@@ -553,8 +553,8 @@
           </div>
           <div class="trace-pad">
             <svg class="trace-guide" viewBox="0 0 1200 320" aria-hidden="true">
-              <text x="250" y="212" text-anchor="middle" font-size="146" fill="#D6E2EF">${wordText}</text>
-              <text x="870" y="212" text-anchor="middle" font-size="146" fill="none" stroke="#D6E2EF" stroke-width="2.5" stroke-dasharray="8 8">${wordText}</text>
+              <text x="250" y="212" text-anchor="middle" font-size="146" fill="#E5E5E5">${wordText}</text>
+              <text x="870" y="212" text-anchor="middle" font-size="146" fill="none" stroke="#E5E5E5" stroke-width="2.5" stroke-dasharray="8 8">${wordText}</text>
             </svg>
             <canvas class="trace-canvas" data-word="${wi}" width="1200" height="320" aria-label="${wordText} 따라 쓰기 칸"></canvas>
           </div>
@@ -1275,7 +1275,7 @@
   function launchConfetti() {
     if (reduced() || !confettiLayer) return;
     clearConfetti();
-    const colors = ['#FFD93D', '#2D9CDB', '#34D399', '#FB7185', '#FF9F43', '#9B8AFB'];
+    const colors = ['#5F0080', '#D9A8E8', '#E9D8F2', '#222222', '#FFFFFF'];
     for (let i = 0; i < 72; i += 1) {
       const piece = document.createElement('i');
       piece.className = 'confetti';
@@ -1463,7 +1463,7 @@
     state.solved = [];
     state.attempts = {};
     state.completed = false;
-    state.pen = { color: '#1B2B3F', eraser: false };
+    state.pen = { color: '#222222', eraser: false };
     hideCelebration();
     render();
     window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' });

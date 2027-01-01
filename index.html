@@ -9,7 +9,12 @@
   <meta name="author" content="welcome-park">
   <meta name="robots" content="index, follow">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#FFFFFF">
+  <meta name="theme-color" content="#5F0080">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="엄마표학습지">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="canonical" href="https://hwany92.github.io/HwanYoung-Park/">
 
   <!-- Pretendard 고딕 폰트 (jsDelivr CDN, 가변 폰트·동적 서브셋) -->
@@ -18,7 +23,7 @@
 
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/icon-180.png">
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
@@ -38,7 +43,7 @@
   <meta name="twitter:description" content="매일 아침 한 장, 한글·수학 학습지와 대한검정회 한자 6급·7급·8급 초등 한자 무료 프린트, EBS 한국사 활동지를 A4 PDF로 무료로 받아가세요.">
   <meta name="twitter:image" content="https://hwany92.github.io/HwanYoung-Park/assets/og-image.jpg">
 
-  <link rel="stylesheet" href="css/style.css?v=20270101e">
+  <link rel="stylesheet" href="css/style.css?v=20270101f">
 
   <script type="application/ld+json">
   {
@@ -76,10 +81,16 @@
         </svg>
         <h1 class="brand-name">엄마표<span>학습지</span></h1>
       </a>
-      <a class="header-arcade" href="play/arcade.html" aria-label="미니게임 별똥별 팡팡! 아케이드">
-        <svg viewBox="0 0 64 40" aria-hidden="true"><path d="M18 5h28a12 12 0 0 1 11.6 8.9l3.6 12.9A6.4 6.4 0 0 1 55 35.6a7 7 0 0 1-6.1-3.6L46.2 26H17.8l-2.7 6A7 7 0 0 1 9 35.6a6.4 6.4 0 0 1-6.2-8.8l3.6-12.9A12 12 0 0 1 18 5z" fill="currentColor"/><rect x="13.5" y="16.4" width="13" height="4.2" rx="1.6" fill="#fff"/><rect x="17.9" y="12" width="4.2" height="13" rx="1.6" fill="#fff"/><circle cx="43.2" cy="15.4" r="3.6" fill="#fff"/><circle cx="50.2" cy="21.4" r="3.6" fill="#fff"/></svg>
-        <span>미니게임</span>
-      </a>
+      <div class="header-actions">
+        <button class="header-install" id="install-btn" type="button" aria-haspopup="dialog" aria-controls="install-dialog" aria-label="엄마표학습지를 홈 화면에 앱으로 추가">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="m8 10.5 4 4 4-4"/><path d="M5 19h14"/></svg>
+          <span>앱 추가</span>
+        </button>
+        <a class="header-arcade" href="play/arcade.html" aria-label="미니게임 별똥별 팡팡! 아케이드">
+          <svg viewBox="0 0 64 40" aria-hidden="true"><path d="M18 5h28a12 12 0 0 1 11.6 8.9l3.6 12.9A6.4 6.4 0 0 1 55 35.6a7 7 0 0 1-6.1-3.6L46.2 26H17.8l-2.7 6A7 7 0 0 1 9 35.6a6.4 6.4 0 0 1-6.2-8.8l3.6-12.9A12 12 0 0 1 18 5z" fill="currentColor"/><rect x="13.5" y="16.4" width="13" height="4.2" rx="1.6" fill="#fff"/><rect x="17.9" y="12" width="4.2" height="13" rx="1.6" fill="#fff"/><circle cx="43.2" cy="15.4" r="3.6" fill="#fff"/><circle cx="50.2" cy="21.4" r="3.6" fill="#fff"/></svg>
+          <span>미니게임</span>
+        </a>
+      </div>
     </div>
     <p class="site-tagline container">예비초·초1 무료 학습지 PDF · 매일 아침 한 장</p>
   </header>
@@ -306,7 +317,31 @@
     </div>
   </dialog>
 
-  <script src="js/progress.js?v=20270101d" defer></script>
-  <script src="js/app.js?v=20270101e" defer></script>
+  <!-- ── 앱 설치 안내 대화상자 ([앱 추가] · iOS 공유 → 홈 화면에 추가) ── -->
+  <dialog class="install-dialog" id="install-dialog" aria-labelledby="install-title">
+    <div class="install-shell">
+      <img class="install-icon" src="assets/icons/icon-180.png" alt="" width="56" height="56">
+      <h2 class="install-title" id="install-title">홈 화면에 앱으로 추가</h2>
+      <p class="install-desc">엄마표학습지를 휴대폰 홈 화면에 추가하면 앱처럼 한 번에 열 수 있어요. (무료 · 저장공간 0MB)</p>
+
+      <ol class="install-steps" data-install-steps="ios">
+        <li><span>사파리 하단의 <b>공유 버튼</b> <svg class="install-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="m8 7.5 4-4 4 4"/><path d="M7 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/></svg> 을 누르세요.</span></li>
+        <li><span>목록을 내려 <b>홈 화면에 추가</b>를 선택하세요.</span></li>
+        <li><span>오른쪽 위 <b>추가</b>를 누르면 끝!</span></li>
+      </ol>
+      <ol class="install-steps" data-install-steps="other" hidden>
+        <li><span>브라우저 메뉴(<b>⋮</b> 또는 <b>…</b>)를 여세요.</span></li>
+        <li><span><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 선택하세요.</span></li>
+        <li><span><b>설치</b>를 누르면 끝!</span></li>
+      </ol>
+      <p class="install-note" id="install-note">아이폰·아이패드는 사파리에서만 홈 화면에 추가할 수 있어요.</p>
+
+      <button class="install-close" id="install-close" type="button">닫기</button>
+    </div>
+  </dialog>
+
+  <script src="js/progress.js?v=20270101f" defer></script>
+  <script src="js/app.js?v=20270101f" defer></script>
+  <script src="js/pwa.js?v=20270101f" defer></script>
 </body>
 </html>

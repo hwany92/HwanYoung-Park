@@ -1,4 +1,4 @@
-# 오늘의 한 장 학습자료실 (`sites/today-study`)
+# 엄마표학습지 (`sites/today-study`)
 
 예비초·초1 학부모를 위한 무료 학습지 PDF를 모아 두는 정적 사이트(GitHub Pages용)입니다.
 빌드 도구 없이 HTML + CSS + JS + `data/materials.json`만으로 동작합니다.
@@ -15,7 +15,8 @@ sites/today-study/
 ├── css/style.css           모든 스타일 (모바일 2단 → 태블릿 3단 → 데스크톱 4단)
 ├── js/app.js               materials.json을 불러와 탭·필터·검색·카드·미리보기 렌더링
 ├── data/materials.json     ★ 모든 자료 목록 (여기에 1항목 추가 = 사이트 자동 갱신)
-├── play/                   패드·태블릿에서 앱 없이 바로 푸는 인터랙티브 학습지
+├── play/                   패드·태블릿에서 앱 없이 바로 푸는 인터랙티브 학습지 + 미니게임
+│   ├── arcade.html         미니게임 '별똥별 팡팡! 아케이드' (30초 스피드 · 단독 실행 · 외부 라이브러리 0 · 최고 점수 localStorage 저장)
 │   ├── today-10.html       10편 '아기 토끼의 새해 떡국 잔치' 바로 풀기 (100% 원탭 선택형 · 문제 데이터 JSON 포함)
 │   ├── today-09.html       09편 '아기 수달의 새해 첫 해맞이' 바로 풀기 (100% 원탭 선택형 · 문제 데이터 JSON 포함)
 │   ├── hanja-6-2.html      한자 6급 퀘스트 2편 바로 풀기 (한자 6급 동물 친구 6자 牛·馬·羊·犬·魚·耳 · 100% 원탭 선택형 · 문제 데이터 JSON 포함)
@@ -93,7 +94,7 @@ python3 -m http.server 8000
 }
 ```
 
-- `category`: `today`(오늘의 한 장) / `hanja`(한자 급수별) / `ebs`(EBS 한국사) / `reading`(국어 지문·읽기 — 자료가 생기면 자동으로 "준비 중" 안내가 사라짐)
+- `category`: `math`(수학) / `hanja`(한자 급수별) / `today`(한글·수학) / `ebs`(EBS 한국사) / `reading`(국어 지문·읽기 — 자료가 생기면 자동으로 "준비 중" 안내가 사라짐). 탭은 이 배열 순서대로 그려지며 `전체 → 수학 → 한자 → …` 순서다.
 - `grades`: `pre`(예비초) · `g1` · `g2` · `g3` · `g4` · `g5` · `g6` — 학년 필터는 `예비초 / 초1 / 초2~3 / 초4~6`으로 묶여 있다.
 - `subjects`: `korean` · `math` · `hanja` · `history`
 - 선택 필드: `extras: [{ "label": "문제편", "pdf": "assets/pdf/..." }, ...]` (함께 받기 링크), `credit` (사진 출처 안내), `play: "play/today-06.html"` (아래 '바로 풀기' 페이지가 있는 자료에만 카드에 버터옐로우 **바로 풀기** 버튼이 붙는다)

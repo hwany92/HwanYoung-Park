@@ -1,25 +1,30 @@
 {
   "site": {
-    "name": "오늘의 한 장 학습자료실",
+    "name": "엄마표학습지",
     "handle": "welcome-park",
     "github": "hwany92",
     "url": "https://hwany92.github.io/HwanYoung-Park/",
     "blog": "https://blog.naver.com/welcome-park",
     "email": "welcome-park@naver.com",
     "tagline": "예비초·초1을 위한 무료 학습지 PDF, 매일 아침 한 장",
-    "description": "예비초·초1 학부모를 위한 무료 학습지 PDF 자료실. 하루 10~15분 분량의 한글·수학 학습지 '오늘의 한 장', 대한검정회 한자 급수별 문제집, EBS 「역사가 술술」 한국사 활동지를 A4 PDF로 무료로 받아가세요.",
+    "description": "예비초·초1 학부모를 위한 무료 학습지 PDF 자료실. 하루 10~15분 분량의 한글·수학 학습지, 대한검정회 한자 급수별 문제집, EBS 「역사가 술술」 한국사 활동지를 A4 PDF로 무료로 받아가세요.",
     "updated": "2027-01-01"
   },
   "categories": [
     {
-      "id": "today",
-      "label": "오늘의 한 장",
-      "desc": "하루 10~15분, 한글 읽기와 생활 수학을 A4 한 장으로"
+      "id": "math",
+      "label": "수학",
+      "desc": "예비초~초2 생활 수학을 보드게임처럼 따라 푸는 수학 퀘스트"
     },
     {
       "id": "hanja",
       "label": "한자 급수별",
       "desc": "대한검정회 급수별 배정한자를 퀘스트처럼 따라 쓰고 풀기"
+    },
+    {
+      "id": "today",
+      "label": "한글·수학",
+      "desc": "하루 10~15분, 한글 읽기와 생활 수학을 A4 한 장으로"
     },
     {
       "id": "ebs",
@@ -34,16 +39,16 @@
   ],
   "subjects": [
     {
-      "id": "korean",
-      "label": "한글·읽기"
-    },
-    {
       "id": "math",
       "label": "수학"
     },
     {
       "id": "hanja",
       "label": "한자"
+    },
+    {
+      "id": "korean",
+      "label": "한글·읽기"
     },
     {
       "id": "history",

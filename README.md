@@ -38,7 +38,7 @@ sites/today-study/
 │   ├── previews/           미리보기 대화상자용 실제 A4 페이지 이미지 (900px webp)
 │   ├── icons/              PWA 앱 아이콘 (icon-180.png · icon-192.png · icon-512.png · icon-512-maskable.png · 딥퍼플 책+별)
 │   ├── play/               바로 풀기용 삽화 (today-10-illus.webp, today-09-illus.webp, today-08-illus.webp, today-07-illus.webp, today-06-illus.webp · 900×900)
-│   ├── banners/            진안홍삼 키즈 세트 카드·하단 배너
+│   ├── banners/            진안홍삼 키즈 세트 카드·하단 배너 (광고 OFF 중 · 재개용으로 파일만 보관)
 │   ├── og-image.jpg        Open Graph 대표 이미지 (1200×630)
 │   ├── favicon.svg / favicon.png / apple-touch-icon.png
 ├── tools/build_covers.py   카드 커버 18종 생성 스크립트 (몬스터디 v3 타이포: 자간 -2%·장평 98%·getbbox 정렬·한자 cmap 글리프 검증)
@@ -119,13 +119,15 @@ python3 -m http.server 8000
 - 선택 필드: `extras: [{ "label": "문제편", "pdf": "assets/pdf/..." }, ...]` (함께 받기 링크), `credit` (사진 출처 안내), `play: "play/today-06.html"` (아래 '바로 풀기' 페이지가 있는 자료에만 카드에 버터옐로우 **바로 풀기** 버튼이 붙는다)
 - `NEW` 배지는 데이터에서 가장 최신 `date`인 자료에 자동으로 붙는다.
 
-## 광고·협찬 슬롯
+## 광고·협찬 슬롯 (2027-01-01 전체 OFF)
+
+**현재 라이브에는 광고가 하나도 표시되지 않는다.** `index.html`의 슬롯 3곳이 모두 HTML 주석 상태라 `.ad-slot` DOM 자체가 만들어지지 않고(빈 여백·"광고" 라벨 0px), `js/app.js`의 `#ad-mid` 이동 코드는 `adMid == null`이라 아무 일도 하지 않는다. 배너 이미지 2장은 다시 켤 때를 위해 `assets/banners/`에 그대로 남겨 두었다(렌더링 안 됨). 켜려면 `index.html`에서 해당 슬롯 주석을 풀고 `?v=` 캐시버전과 `sw.js`의 `CACHE` 이름을 올린다.
 
 `index.html` 안에 슬롯이 3곳 있다.
 
 1. 상단 배너 — `<div class="controls">` 바로 위 (`.ad-slot-top`) · 주석 상태(광고 코드를 넣을 자리)
-2. 목록 사이 — `<aside id="ad-mid" class="ad-slot ad-slot-mid ad-slot-banner">`, 카드가 5개 넘을 때 자동으로 6번째 카드 뒤에 들어감 · 진안홍삼 키즈 세트 카드 배너
-3. 목록 하단 — 카드 그리드 아래 (`.ad-slot-bottom.ad-slot-banner`) · 진안홍삼 키즈 세트 배너 (PC 가로형 `kids-hongsam-bottom.webp` / 639px 이하 카드형 `kids-hongsam-card.webp`)
+2. 목록 사이 — `<aside id="ad-mid" class="ad-slot ad-slot-mid ad-slot-banner">`, 카드가 5개 넘을 때 자동으로 6번째 카드 뒤에 들어감 · 진안홍삼 키즈 세트 카드 배너 · **주석 상태**
+3. 목록 하단 — 카드 그리드 아래 (`.ad-slot-bottom.ad-slot-banner`) · 진안홍삼 키즈 세트 배너 (PC 가로형 `kids-hongsam-bottom.webp` / 639px 이하 카드형 `kids-hongsam-card.webp`) · **주석 상태**
 
 - 배너 이미지: `assets/banners/kids-hongsam-bottom.webp` (1600×320), `assets/banners/kids-hongsam-card.webp` (960×640)
 - 연결: `https://smartstore.naver.com/merit_store/products/13893193622` (`target="_blank" rel="noopener sponsored"`)

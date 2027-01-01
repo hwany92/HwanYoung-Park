@@ -8,7 +8,8 @@
   · assets/icons/icon-512.png            (manifest 512 any)
   · assets/icons/icon-512-maskable.png   (manifest 512 maskable · 안전영역 80% 안에 심볼)
 
-디자인: #5F0080 딥 퍼플 그라데이션 배경 + 흰색 책(모서리 접힘) + 별 심볼 (사이트 brand-mark와 같은 모티프)
+디자인: 클린 블루 #2563EB 그라데이션 배경 + 흰색 책(모서리 접힘) + 별 심볼 (사이트 brand-mark와 같은 모티브)
+  · assets/apple-touch-icon.png · assets/favicon.png 도 같은 마스터에서 함께 만든다.
 """
 from __future__ import annotations
 
@@ -23,11 +24,11 @@ OUT = ROOT / 'assets' / 'icons'
 S = 2
 D = 512 * S          # 1024 마스터
 
-BRAND = (95, 0, 128)
-BRAND_LIGHT = (112, 14, 150)
-BRAND_DARK = (70, 0, 96)
-LAV = (217, 168, 232)
-LAV_SOFT = (233, 216, 242)
+BRAND = (37, 99, 235)          # #2563EB
+BRAND_LIGHT = (59, 130, 246)   # #3B82F6
+BRAND_DARK = (29, 78, 216)     # #1D4ED8
+LAV = (191, 219, 254)          # #BFDBFE 옅은 블루(접힘·반짝이)
+LAV_SOFT = (219, 234, 254)     # #DBEAFE
 WHITE = (255, 255, 255)
 
 
@@ -57,7 +58,7 @@ def sparkle_points(cx, cy, r, waist=0.30):
 
 
 def background(size: int) -> Image.Image:
-    """딥 퍼플 대각 그라데이션 + 은은한 원형 하이라이트."""
+    """클린 블루 대각 그라데이션 + 은은한 원형 하이라이트."""
     ys = np.linspace(0, 1, size)[:, None]
     xs = np.linspace(0, 1, size)[None, :]
     t = np.clip(xs * 0.45 + ys * 0.55, 0, 1)
@@ -110,7 +111,7 @@ def draw_symbol(img: Image.Image, scale: float = 1.0, shadow: bool = True):
     ld.rounded_rectangle(T((180, 338, 332, 354)), radius=sc(8 * scale), fill=BRAND)
     ld.rounded_rectangle(T((180, 374, 284, 390)), radius=sc(8 * scale), fill=BRAND)
 
-    # 반짝이 두 개 (연보라)
+    # 반짝이 두 개 (옅은 블루)
     ld.polygon(sparkle_points(tx(96), tx(120), 26 * scale), fill=LAV)
     ld.polygon(sparkle_points(tx(424), tx(390), 18 * scale), fill=LAV_SOFT)
     img.alpha_composite(layer)
@@ -135,6 +136,11 @@ def main():
         im = src.resize((size, size), Image.LANCZOS)
         im.save(OUT / name, 'PNG', optimize=True)
         print(f'  ✓ {OUT / name}  {size}x{size}')
+    # 사이트가 함께 쓰는 옛 이름 아이콘도 같은 마스터로 맞춘다
+    for name, size in (('apple-touch-icon.png', 180), ('favicon.png', 64)):
+        im = master.resize((size, size), Image.LANCZOS)
+        im.save(ROOT / 'assets' / name, 'PNG', optimize=True)
+        print(f'  ✓ {ROOT / "assets" / name}  {size}x{size}')
 
 
 if __name__ == '__main__':

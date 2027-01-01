@@ -5,14 +5,17 @@
   python3 tools/build_covers.py --only hanja-6-2
   python3 tools/build_covers.py --out /tmp/cover_test
 
-디자인 규칙 (2a82e63 초미니멀 팔레트 그대로 · 몬스터디 v3 타이포 기준)
-  · 팔레트: 순백 #FFFFFF · 연보라 #F7F1FA · 연회색 #F7F7F7 · 차콜 #1A1A1A ·
-            단일 유채색 #5F0080 (딥 퍼플) + 그 옅은 톤 #D9A8E8/#E9D8F2
+디자인 규칙 (어린이 눈높이 3색 역할 분담 · 몬스터디 v3 타이포 기준)
+  · 공통: 순백 #FFFFFF · 차콜 #222222 본문 · 연회색 #767676 보조 글자
+  · 과목별 3색 (썸네일에서만 구분 · 검정 배경 0개, 모두 밝고 산뜻한 톤)
+      수학(math)        = 클린 블루  #2563EB · 연틴트 #EFF6FF
+      한자(hanja)       = 프레시 그린 #16A34A · 연틴트 #F0FDF4
+      한글·수학(today)·EBS(ebs) = 웜 코랄/오렌지 #EA580C · 연틴트 #FFF7ED
   · 1400×960 (가로형 35:24 ≈ 700:480). 카드 CSS `.card-thumb { aspect-ratio: 700 / 480; }` 와 짝.
-  · 표지 3가지 명도 변주를 카드 순서에 맞춰 번갈아 배치
-      A = 다크 차콜(#1A1A1A) + 화이트/연보라 포인트
-      B = 딥 퍼플(#5F0080) + 화이트 볼드 타이포
-      C = 퓨어 화이트(#FFFFFF) + 딥 퍼플/차콜 강조 프레임
+  · 표지 3가지 변주를 카드 순서에 맞춰 번갈아 배치 (모두 과목 색이 주인공)
+      solid = 과목 컬러 솔리드 + 화이트 볼드 타이포 (강조 단어는 연틴트)
+      tint  = 과목 연틴트 배경 + 과목 컬러 굵은 타이포
+      line  = 퓨어 화이트 + 과목 컬러 라인 프레임 + 차콜 타이포 + 컬러 한 단어
   · 구도: ① 상단 좌측 작은 각진 배지(getbbox 픽셀 정중앙) ② 중앙~하단 거대한 2줄 헤드라인
            (한 단어만 반전 컬러 강조 · 자간 -2% · 장평 98%) ③ 수채화 삽화는 우측 깔끔한 프레임
   · 한자 급수별(6종): 초대형 2×3 글자(Noto Serif KR Black) + 아래 한 줄 카피
@@ -49,20 +52,30 @@ OUT_DEFAULT = ROOT / 'assets' / 'covers'
 S = 2                    # 2배로 그린 뒤 LANCZOS로 줄여 획·곡선을 매끄럽게
 W, H = 1400, 960
 
-# ── 팔레트 (2a82e63 팔레트만) ───────────────────────────────────────────────
+# ── 팔레트 (어린이 눈높이 3색: 블루 · 그린 · 오렌지) ─────────────────────────
 WHITE = (255, 255, 255)
-TINT = (247, 241, 250)          # #F7F1FA 연보라
-SOFT = (247, 247, 247)          # #F7F7F7 연회색
-CHAR = (26, 26, 26)             # #1A1A1A 차콜
-CHAR2 = (40, 40, 40)            # #282828
-INK = (26, 26, 26)
+CHAR = (34, 34, 34)             # #222222 차콜 본문
 MUTED = (118, 118, 118)         # #767676
 LINE = (229, 229, 229)          # #E5E5E5
-BRAND = (95, 0, 128)            # #5F0080 단일 포인트 컬러
-BRAND_LIGHT = (110, 13, 148)    # 딥 퍼플 그라데이션 밝은 쪽
-BRAND_DARK = (72, 0, 98)        # 딥 퍼플 그라데이션 어두운 쪽
-LAV = (217, 168, 232)           # #D9A8E8 연보라 포인트
-LAV_SOFT = (233, 216, 242)      # #E9D8F2
+
+
+def _mix(a, b, t):
+    return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(3))
+
+
+# 과목별 3색 — main(대표 컬러) · strong(진한 톤) · grad_light(솔리드 그라데이션 밝은 쪽)
+#                tint(연한 틴트 배경) · light(강조 단어용 옅은 톤) · ring(옅은 라인/워드마크)
+SUBJECTS = {
+    'math':  dict(main=(37, 99, 235),  strong=(29, 78, 216),  grad_light=(59, 130, 246),
+                  tint=(239, 246, 255), light=(191, 219, 254), ring=(147, 197, 253)),   # #2563EB
+    'hanja': dict(main=(22, 163, 74),  strong=(21, 128, 61),  grad_light=(34, 197, 94),
+                  tint=(240, 253, 244), light=(187, 247, 208), ring=(134, 239, 172)),   # #16A34A
+    'today': dict(main=(234, 88, 12),  strong=(194, 65, 12),  grad_light=(251, 146, 60),
+                  tint=(255, 247, 237), light=(254, 215, 170), ring=(253, 186, 116)),   # #EA580C
+    'ebs':   dict(main=(234, 88, 12),  strong=(194, 65, 12),  grad_light=(251, 146, 60),
+                  tint=(255, 247, 237), light=(254, 215, 170), ring=(253, 186, 116)),   # #EA580C
+}
+KIND_SUBJECT = {'today': 'today', 'hanja': 'hanja', 'ebs': 'ebs', 'math': 'math'}
 
 _PRET_FILE = {'Black': 'Black', 'ExtraBold': 'ExtraBold', 'Bold': 'Bold',
               'SemiBold': 'SemiBold', 'Medium': 'Medium'}
@@ -210,47 +223,54 @@ def overlay(img: Image.Image, fn) -> Image.Image:
     return Image.alpha_composite(img, ov)
 
 
-# ── 표지 변주 3종 ───────────────────────────────────────────────────────────
-VARIANTS = {
-    'A': dict(  # 다크 차콜 + 화이트/연보라
-        badge_bg=LAV, badge_fg=CHAR, base=WHITE, accent=LAV,
-        muted=(152, 152, 162), word=(150, 150, 160),
-        mat=WHITE, mat_outline=None, illus_shadow=True,
-    ),
-    'B': dict(  # 딥 퍼플 + 화이트 볼드 타이포
-        badge_bg=WHITE, badge_fg=BRAND, base=WHITE, accent=LAV,
-        muted=(228, 208, 242), word=(224, 202, 238),
-        mat=WHITE, mat_outline=None, illus_shadow=True,
-    ),
-    'C': dict(  # 퓨어 화이트 + 딥 퍼플/차콜 프레임
-        badge_bg=BRAND, badge_fg=WHITE, base=CHAR, accent=BRAND,
-        muted=MUTED, word=MUTED,
-        mat=WHITE, mat_outline=BRAND, illus_shadow=False,
-    ),
-}
+# ── 표지 변주 3종 (과목 색을 받아 색만 바꿔 끼운다) ─────────────────────────
+VARIANTS = ('solid', 'tint', 'line')
 
 
-def make_bg(variant: str) -> Image.Image:
-    if variant == 'A':
-        img = gradient_bg(CHAR, CHAR2)
+def variant_style(variant: str, pal: dict) -> dict:
+    if variant == 'solid':      # 과목 컬러 솔리드 + 화이트 볼드 타이포
+        return dict(
+            badge_bg=WHITE, badge_fg=pal['main'], base=WHITE, accent=pal['light'],
+            muted=pal['light'], word=_mix(pal['tint'], WHITE, .45),
+            mat=WHITE, mat_outline=None, illus_shadow=True,
+        )
+    if variant == 'tint':       # 과목 연틴트 배경 + 과목 컬러 굵은 타이포
+        return dict(
+            badge_bg=pal['main'], badge_fg=WHITE, base=pal['strong'], accent=pal['main'],
+            muted=pal['strong'], word=pal['ring'],
+            mat=WHITE, mat_outline=None, illus_shadow=True,
+        )
+    if variant == 'line':       # 퓨어 화이트 + 과목 컬러 라인 프레임 + 차콜 타이포 + 컬러 한 단어
+        return dict(
+            badge_bg=pal['main'], badge_fg=WHITE, base=CHAR, accent=pal['main'],
+            muted=MUTED, word=MUTED,
+            mat=WHITE, mat_outline=pal['main'], illus_shadow=False,
+        )
+    raise SystemExit(f'알 수 없는 표지 변주: {variant}')
+
+
+def make_bg(variant: str, pal: dict) -> Image.Image:
+    if variant == 'solid':
+        img = gradient_bg(pal['grad_light'], pal['strong'])
         img = overlay(img, lambda d: (
-            d.ellipse(bx((1180 - 330, 150 - 330, 1180 + 330, 150 + 330)), outline=(255, 255, 255, 16), width=sc(4)),
-            d.ellipse(bx((-40 - 250, 900 - 250, -40 + 250, 900 + 250)), outline=(255, 255, 255, 11), width=sc(4)),
+            d.ellipse(bx((1140 - 340, 170 - 340, 1140 + 340, 170 + 340)), outline=(255, 255, 255, 36), width=sc(4)),
+            d.ellipse(bx((110 - 260, 880 - 260, 110 + 260, 880 + 260)), outline=(255, 255, 255, 24), width=sc(4)),
         ))
-    elif variant == 'B':
-        img = gradient_bg(BRAND_LIGHT, BRAND_DARK)
+    elif variant == 'tint':
+        img = Image.new('RGBA', (W * S, H * S), pal['tint'] + (255,))
         img = overlay(img, lambda d: (
-            d.ellipse(bx((1140 - 340, 170 - 340, 1140 + 340, 170 + 340)), outline=(255, 255, 255, 30), width=sc(4)),
-            d.ellipse(bx((110 - 260, 880 - 260, 110 + 260, 880 + 260)), outline=(255, 255, 255, 20), width=sc(4)),
+            d.ellipse(bx((1180 - 330, 120 - 330, 1180 + 330, 120 + 330)), fill=pal['light'] + (150,)),
+            d.ellipse(bx((-30 - 240, 950 - 240, -30 + 240, 950 + 240)), fill=pal['light'] + (110,)),
+            d.ellipse(bx((1180 - 214, 120 - 214, 1180 + 214, 120 + 214)), outline=pal['main'] + (70,), width=sc(4)),
         ))
     else:
         img = Image.new('RGBA', (W * S, H * S), WHITE + (255,))
         img = overlay(img, lambda d: (
-            d.ellipse(bx((1180 - 300, 120 - 300, 1180 + 300, 120 + 300)), fill=TINT),
-            d.ellipse(bx((-20 - 200, 950 - 200, -20 + 200, 950 + 200)), fill=SOFT),
+            d.ellipse(bx((1180 - 300, 120 - 300, 1180 + 300, 120 + 300)), fill=pal['tint']),
+            d.ellipse(bx((-20 - 200, 950 - 200, -20 + 200, 950 + 200)), fill=pal['light'] + (150,)),
         ))
         img = overlay(img, lambda d: d.rounded_rectangle(
-            bx((22, 22, W - 22, H - 22)), radius=sc(30), outline=BRAND, width=sc(5)))
+            bx((22, 22, W - 22, H - 22)), radius=sc(30), outline=pal['main'], width=sc(5)))
     return img
 
 
@@ -269,8 +289,8 @@ def draw_badge(img: Image.Image, x: float, y: float, text: str, bg, fg,
     return bw, bh
 
 
-def draw_wordmark(img: Image.Image, variant: str):
-    color = VARIANTS[variant]['word']
+def draw_wordmark(img: Image.Image, V: dict):
+    color = V['word']
     text = '엄마표학습지'
     assert_glyphs(text, Path(str(PRET).format('Bold')), '워드마크')
     font = pf('Bold', 26)
@@ -324,10 +344,10 @@ def paste_illustration(img: Image.Image, illus: Image.Image, box, radius=40, mat
 
 
 # ── 커버 종류별 그리기 ──────────────────────────────────────────────────────
-def cover_today(spec: dict, illus: Image.Image) -> Image.Image:
+def cover_today(spec: dict, illus: Image.Image, pal: dict) -> Image.Image:
     v = spec['variant']
-    V = VARIANTS[v]
-    img = make_bg(v)
+    V = variant_style(v, pal)
+    img = make_bg(v, pal)
 
     # 우측 수채화 삽화 (깔끔한 라운드 프레임)
     paste_illustration(img, illus, (996, 118, 1316, 438), radius=44, mat=12,
@@ -361,14 +381,14 @@ def cover_today(spec: dict, illus: Image.Image) -> Image.Image:
     put_ink_bottom(img, n_ink, 84, num_bottom)
     put_ink_bottom(img, e_ink, 84 + n_ink.width / S + 14, num_bottom - 4)
 
-    draw_wordmark(img, v)
+    draw_wordmark(img, V)
     return img
 
 
-def cover_hanja(spec: dict) -> Image.Image:
+def cover_hanja(spec: dict, pal: dict) -> Image.Image:
     v = spec['variant']
-    V = VARIANTS[v]
-    img = make_bg(v)
+    V = variant_style(v, pal)
+    img = make_bg(v, pal)
     draw_badge(img, 84, 62, spec['label'], V['badge_bg'], V['badge_fg'])
 
     chars = spec['chars']
@@ -398,17 +418,17 @@ def cover_hanja(spec: dict) -> Image.Image:
     li = render_runs(key_runs(line, V['base'], V['accent'], spec.get('key')), f_line, s_line)
     put_ink_bottom(img, li, 84, 878)
 
-    draw_wordmark(img, v)
+    draw_wordmark(img, V)
     return img
 
 
-def cover_ebs(spec: dict) -> Image.Image:
+def cover_ebs(spec: dict, pal: dict) -> Image.Image:
     v = spec['variant']
-    V = VARIANTS[v]
-    img = make_bg(v)
+    V = variant_style(v, pal)
+    img = make_bg(v, pal)
 
     draw_badge(img, 84, 62, spec['label'], V['badge_bg'], V['badge_fg'])
-    bg_approx = {'A': CHAR2, 'B': BRAND_DARK, 'C': WHITE}[v]
+    bg_approx = {'solid': pal['strong'], 'tint': pal['tint'], 'line': WHITE}[v]
     draw_timeline(img, 84, 214, 190, V['accent'], bg_approx)
 
     l1, l2 = spec['l1'], spec['l2']
@@ -427,7 +447,7 @@ def cover_ebs(spec: dict) -> Image.Image:
         ci = render_runs([(cap, V['muted'])], cf, 38, tracking=-0.01, hscale=1.0)
         put_ink_bottom(img, ci, 84, 858)
 
-    draw_wordmark(img, v)
+    draw_wordmark(img, V)
     return img
 
 
@@ -455,42 +475,42 @@ def illus_for(idr: str):
 
 # ── 커버 스펙 (표시 순서 = 최신순. variant A/B/C 를 번갈아 배치) ───────────────
 SPECS = [
-    dict(id='today-10', kind='today', variant='B', label='한글·수학 · 10편', num='10',
+    dict(id='today-10', kind='today', variant='solid', label='한글·수학 · 10편', num='10',
          l1='아기 토끼의', l2='새해 떡국 잔치', k2='떡국'),
-    dict(id='hanja-6-2', kind='hanja', variant='A', label='한자 6급 · 2편', chars='牛馬羊犬魚耳',
+    dict(id='hanja-6-2', kind='hanja', variant='tint', label='한자 6급 · 2편', chars='牛馬羊犬魚耳',
          line='동물 친구 6자', key='동물'),
-    dict(id='hanja-6-1', kind='hanja', variant='B', label='한자 6급 · 1편', chars='天地川林石玉',
+    dict(id='hanja-6-1', kind='hanja', variant='line', label='한자 6급 · 1편', chars='天地川林石玉',
          line='자연 한자 6자', key='자연'),
-    dict(id='today-09', kind='today', variant='A', label='한글·수학 · 09편', num='09',
+    dict(id='today-09', kind='today', variant='tint', label='한글·수학 · 09편', num='09',
          l1='아기 수달의', l2='새해 첫 해맞이', k2='해맞이'),
-    dict(id='hanja-7-2', kind='hanja', variant='A', label='한자 7급 · 2편', chars='江年白中靑',
+    dict(id='hanja-7-2', kind='hanja', variant='solid', label='한자 7급 · 2편', chars='江年白中靑',
          line='50자 완성!', key='완성'),
-    dict(id='today-08', kind='today', variant='C', label='한글·수학 · 08편', num='08',
+    dict(id='today-08', kind='today', variant='line', label='한글·수학 · 08편', num='08',
          l1='아기 여우의', l2='소원 등', k2='소원'),
-    dict(id='today-07', kind='today', variant='B', label='한글·수학 · 07편', num='07',
+    dict(id='today-07', kind='today', variant='solid', label='한글·수학 · 07편', num='07',
          l1='아기 곰의', l2='겨울 딸기 농장', k2='딸기'),
-    dict(id='today-06', kind='today', variant='A', label='한글·수학 · 06편', num='06',
+    dict(id='today-06', kind='today', variant='tint', label='한글·수학 · 06편', num='06',
          l1='다람쥐의', l2='도토리 호빵', k2='호빵'),
-    dict(id='today-05', kind='today', variant='C', label='한글·수학 · 05편', num='05',
+    dict(id='today-05', kind='today', variant='line', label='한글·수학 · 05편', num='05',
          l1='작은 펭귄의', l2='빙판 썰매', k2='썰매'),
-    dict(id='today-04', kind='today', variant='B', label='한글·수학 · 04편', num='04',
+    dict(id='today-04', kind='today', variant='solid', label='한글·수학 · 04편', num='04',
          l1='눈사람의', l2='빨간 목도리', k2='목도리'),
-    dict(id='today-03', kind='today', variant='A', label='한글·수학 · 03편', num='03',
+    dict(id='today-03', kind='today', variant='tint', label='한글·수학 · 03편', num='03',
          l1='산타 마을의', l2='쿠키 배달', k2='쿠키'),
-    dict(id='ebs-1', kind='ebs', variant='C', label='EBS 한국사 · 1강',
+    dict(id='ebs-1', kind='ebs', variant='line', label='EBS 한국사 · 1강',
          l1='두 나라를 세운', l2='소서노', k2='소서노', caption='역사가 술술 1강 · 활동지 + 연표 + 유물 사진'),
-    dict(id='ebs-poster', kind='ebs', variant='A', label='EBS 한국사 · 부록',
+    dict(id='ebs-poster', kind='ebs', variant='solid', label='EBS 한국사 · 부록',
          l1='한국사 전체 연표', l2='유물 포스터', k1='연표',
          caption='벽에 붙이는 연표 · 삼국 지도 · 유물 사진'),
-    dict(id='hanja-7-1', kind='hanja', variant='C', label='한자 7급 · 1편', chars='上下大小左右',
+    dict(id='hanja-7-1', kind='hanja', variant='tint', label='한자 7급 · 1편', chars='上下大小左右',
          line='반대 한자 6자', key='반대'),
-    dict(id='today-02', kind='today', variant='C', label='한글·수학 · 02편', num='02',
+    dict(id='today-02', kind='today', variant='line', label='한글·수학 · 02편', num='02',
          l1='붕어빵 가게의', l2='비밀', k2='비밀'),
-    dict(id='hanja-8', kind='hanja', variant='B', label='한자 8급', chars='日月火水木金',
+    dict(id='hanja-8', kind='hanja', variant='solid', label='한자 8급', chars='日月火水木金',
          line='8급 배정한자 30자', key='30자'),
-    dict(id='today-01', kind='today', variant='B', label='한글·수학 · 01편', num='01',
+    dict(id='today-01', kind='today', variant='tint', label='한글·수학 · 01편', num='01',
          l1='눈사람 마을의', l2='비밀', k2='비밀'),
-    dict(id='hanja-9', kind='hanja', variant='A', label='한자 9급 입문', chars='一二三四五六',
+    dict(id='hanja-9', kind='hanja', variant='line', label='한자 9급 입문', chars='一二三四五六',
          line='숫자 한자 6자', key='숫자'),
 ]
 
@@ -526,20 +546,21 @@ def main():
             continue
         out = out_dir / f'{sp["id"]}.webp'
         k = sp['kind']
+        pal = SUBJECTS[sp.get('subject', KIND_SUBJECT.get(k, k))]
         if k == 'today':
             im = illus_for(sp['id'])
             if im is None:
                 raise SystemExit(f'[삽화 없음] {sp["id"]} — PDF 첫 쪽 삽화나 assets/play 일러스트가 필요합니다.')
-            img = cover_today(sp, im)
+            img = cover_today(sp, im, pal)
         elif k == 'hanja':
-            img = cover_hanja(sp)
+            img = cover_hanja(sp, pal)
         elif k == 'ebs':
-            img = cover_ebs(sp)
+            img = cover_ebs(sp, pal)
         else:
             raise SystemExit(f'알 수 없는 kind: {k}')
         finish(img, out)
         made += 1
-        print(f'  ✓ {sp["id"]:18s} [{sp["variant"]}] → {out}')
+        print(f'  ✓ {sp["id"]:18s} [{sp["variant"]:5s}] → {out}')
     print(f'완료 {made}장 · {out_dir}')
 
 

@@ -41,8 +41,11 @@
   const reduced = () => Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   const sectionsEl = $('#play-sections');
-  const starCountEl = $('#star-count');
-  const starCounterEl = $('#star-counter');
+  const quickBar = $('#star-quick');
+  const sqStarsEl = $('#sq-stars');
+  const sqCountEl = $('#sq-count');
+  const sqCountBox = $('#sq-count-box');
+  const sqToastEl = $('#sq-toast');
   const progressFill = $('#progress-fill');
   const progressBar = $('#progress-bar');
   const starSlots = $$('#star-board .star-slot');
@@ -54,6 +57,8 @@
 
   let confettiTimer = 0;
   let resetTimer = 0;
+  let toastTimer = 0;
+  let sqStars = [];
   const resetHtml = new Map();
   const resetBtns = $$('.js-reset');
   resetBtns.forEach((b) => resetHtml.set(b, b.innerHTML));
@@ -253,9 +258,9 @@
       <circle cx="100" cy="100" r="85" fill="none" stroke="#EEEEEE" stroke-width="2"/>
       ${ticks}
       ${nums}
-      <line x1="100" y1="100" x2="${mx}" y2="${my}" stroke="#5F0080" stroke-width="6" stroke-linecap="round"/>
+      <line x1="100" y1="100" x2="${mx}" y2="${my}" stroke="#2563EB" stroke-width="6" stroke-linecap="round"/>
       <line x1="100" y1="100" x2="${hx}" y2="${hy}" stroke="#222222" stroke-width="9" stroke-linecap="round"/>
-      <circle cx="100" cy="100" r="6.5" fill="#5F0080" stroke="#222222" stroke-width="2.5"/>
+      <circle cx="100" cy="100" r="6.5" fill="#2563EB" stroke="#222222" stroke-width="2.5"/>
     </svg>`;
   }
 
@@ -533,7 +538,7 @@
     if (q.type === 'trace') {
       const swatches = [
         ['#222222', '검정 펜'],
-        ['#5F0080', '보라 펜'],
+        ['#2563EB', '파랑 펜'],
         ['#767676', '회색 펜'],
       ].map(([color, label]) => {
         const active = state.pen.color === color && !state.pen.eraser;
@@ -615,6 +620,18 @@
     return `<div class="q-passage"><span class="badge-mini">지문</span><span>${esc(q.passage)}</span></div>`;
   }
 
+  // 읽어주기 버튼이 읽을 글: (지문 → 보기 안내 → 예시 → 질문 → 제목) 순서
+  function ttsQuestionText(q) {
+    return [q.passage, q.guide, q.example, q.question, q.prompt]
+      .filter((t) => typeof t === 'string' && t.trim())
+      .join(' ');
+  }
+
+  function ttsBtnHtml(text, label) {
+    if (!text) return '';
+    return `<button class="tts-btn" type="button" data-tts="1" data-tts-text="${esc(text)}" aria-pressed="false" aria-label="${esc(label || '읽어주기')}"><span class="tts-ico" aria-hidden="true">🔊</span><span class="tts-label">읽어주기</span></button>`;
+  }
+
   function questionCardHtml(q) {
     const hint = q.hint
       ? `<div class="q-hint" id="hint-${esc(q.id)}" hidden><strong>💡 힌트</strong>${esc(q.hint)}</div>`
@@ -625,7 +642,12 @@
     return `<article class="q-card" id="q-${esc(q.id)}" data-qid="${esc(q.id)}" data-type="${esc(q.type)}" aria-labelledby="qp-${esc(q.id)}">
       <div class="q-head">
         <span class="q-num" aria-hidden="true">${esc(String(q.number))}</span>
-        <h3 class="q-prompt" id="qp-${esc(q.id)}">${esc(q.prompt)}</h3>
+        <div class="q-head-main">
+          <h3 class="q-prompt" id="qp-${esc(q.id)}">${esc(q.prompt)}</h3>
+          <div class="q-tools">
+            ${ttsBtnHtml(ttsQuestionText(q), `문제 ${q.number} 읽어주기: ${q.prompt}`)}
+          </div>
+        </div>
         <span class="q-star" aria-label="아직 모은 별이 아니에요" title="다 풀면 색칠!">☆</span>
       </div>
       ${passageHtml(q)}
@@ -644,9 +666,13 @@
           <img src="${esc(r.image)}"${r.imageSmall ? ` srcset="${esc(r.imageSmall)} 480w, ${esc(r.image)} 900w" sizes="(min-width: 720px) 236px, 200px"` : ''} width="900" height="900" alt="${esc(r.imageAlt || '')}" decoding="async">
         </figure>`
       : '';
+    const readingText = (r.lines || []).join(' ');
     return `<div class="reading-card">
       <div class="reading-body">
-        <span class="reading-label">${esc(r.label || '짧은 글')}</span>
+        <div class="reading-head">
+          <span class="reading-label">${esc(r.label || '짧은 글')}</span>
+          ${ttsBtnHtml(readingText, '읽기 글 읽어주기')}
+        </div>
         <div class="reading-text">${(r.lines || []).map((line) => `<p>${esc(line)}</p>`).join('')}</div>
       </div>
       ${figure}
@@ -1225,6 +1251,145 @@
     wordEl.classList.remove('has-ink', 'is-wrong-row', 'is-ok-row');
   }
 
+  /* ── 🔊 읽어주기 (기기 기본 한국어 음성 · 버튼을 누를 때만 재생 · 자동 재생 없음) ── */
+  const TTS_OK = typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined';
+  let ttsToken = 0;
+  let ttsBtn = null;
+  let ttsVoices = [];
+
+  function loadTtsVoices() {
+    if (!TTS_OK) return;
+    try { ttsVoices = window.speechSynthesis.getVoices() || []; } catch (_) { ttsVoices = []; }
+  }
+
+  function pickKoreanVoice() {
+    if (!ttsVoices.length) loadTtsVoices();
+    const ko = ttsVoices.filter((v) => /^ko([-_]|$)/i.test(String(v.lang || '')));
+    if (!ko.length) return null;
+    return ko.find((v) => v.localService) || ko[0];
+  }
+
+  // 긴 글은 문장 단위로 끊어 차례로 읽는다 (긴 문장이 중간에 끊기는 기기 문제 방지)
+  function splitForSpeech(text) {
+    const clean = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!clean) return [];
+    const parts = clean.match(/[^.!?…。？！]+[.!?…。？！]*\s*/g) || [clean];
+    const out = [];
+    parts.forEach((p) => {
+      const t = p.trim();
+      if (!t) return;
+      if (out.length && t.length < 12) out[out.length - 1] += ' ' + t;
+      else out.push(t);
+    });
+    return out;
+  }
+
+  function setTtsBtn(btn, speaking) {
+    if (!btn) return;
+    btn.classList.toggle('is-speaking', speaking);
+    btn.setAttribute('aria-pressed', speaking ? 'true' : 'false');
+    const ico = btn.querySelector('.tts-ico');
+    const lab = btn.querySelector('.tts-label');
+    if (ico) ico.textContent = speaking ? '■' : '🔊';
+    if (lab) lab.textContent = speaking ? '정지' : '읽어주기';
+  }
+
+  function stopSpeaking() {
+    ttsToken += 1;
+    if (TTS_OK) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+    if (ttsBtn) setTtsBtn(ttsBtn, false);
+    ttsBtn = null;
+  }
+
+  function speakFromButton(btn) {
+    if (!TTS_OK || !btn) return;
+    const wasSpeaking = Boolean(window.speechSynthesis.speaking || window.speechSynthesis.pending);
+    const same = ttsBtn === btn && btn.classList.contains('is-speaking');
+    const text = btn.dataset.ttsText || '';
+    stopSpeaking();                       // 다른 버튼이면 기존 음성 cancel, 같은 버튼이면 정지
+    if (same || !text) return;
+    const chunks = splitForSpeech(text);
+    if (!chunks.length) return;
+    const token = ttsToken;
+    ttsBtn = btn;
+    setTtsBtn(btn, true);
+    const start = () => {
+      if (token !== ttsToken) return;
+      const voice = pickKoreanVoice();
+      chunks.forEach((chunk, i) => {
+        const utter = new window.SpeechSynthesisUtterance(chunk);
+        utter.lang = 'ko-KR';
+        utter.rate = 0.92;
+        utter.pitch = 1.0;
+        if (voice) utter.voice = voice;
+        const isLast = i === chunks.length - 1;
+        const finish = () => {
+          if (token !== ttsToken) return;
+          if (isLast) { ttsBtn = null; setTtsBtn(btn, false); }
+        };
+        utter.onend = finish;
+        utter.onerror = finish;
+        window.speechSynthesis.speak(utter);
+      });
+    };
+    // cancel() 직후 곧바로 speak() 하면 무시하는 브라우저가 있어 아주 짧게 쉰다
+    if (wasSpeaking) window.setTimeout(start, 80);
+    else start();
+  }
+
+  /* ── 상단 별 퀵 바 (스크롤해도 따라오는 ☆/★ + 숫자 + "+1 별!" 토스트) ── */
+  function buildQuickStars() {
+    if (!sqStarsEl) return;
+    sqStarsEl.innerHTML = Array.from({ length: TOTAL }, () => '<span class="sq-star">★</span>').join('');
+    sqStars = $$('.sq-star', sqStarsEl);
+  }
+
+  function showQuickToast(text) {
+    if (!sqToastEl) return;
+    window.clearTimeout(toastTimer);
+    sqToastEl.textContent = text;
+    sqToastEl.classList.remove('is-show');
+    void sqToastEl.offsetWidth;
+    sqToastEl.classList.add('is-show');
+    toastTimer = window.setTimeout(() => sqToastEl.classList.remove('is-show'), 1600);
+  }
+
+  /* ── 글자 크기 조절 (가− / 가+ · 4단계 · 이 기기의 모든 회차에 공통 저장) ── */
+  const FS_KEY = 'todayStudy:play:fs';
+  const FS_STEPS = [0.9, 1, 1.15, 1.3];
+  const FS_LABELS = ['90%', '100%', '115%', '130%'];
+  const fsState = { idx: 1 };
+
+  function applyFontScale(idx, { save = true, announce = false } = {}) {
+    const i = Math.max(0, Math.min(FS_STEPS.length - 1, idx));
+    fsState.idx = i;
+    document.documentElement.style.setProperty('--fs-scale', String(FS_STEPS[i]));
+    const pct = $('#font-pct');
+    if (pct) pct.textContent = FS_LABELS[i];
+    const dec = $('#font-dec');
+    const inc = $('#font-inc');
+    if (dec) { dec.disabled = i === 0; dec.setAttribute('aria-label', `글자 작게 (지금 ${FS_LABELS[i]})`); }
+    if (inc) { inc.disabled = i === FS_STEPS.length - 1; inc.setAttribute('aria-label', `글자 크게 (지금 ${FS_LABELS[i]})`); }
+    if (save) { try { localStorage.setItem(FS_KEY, String(i)); } catch (_) {} }
+    if (announce) showQuickToast(`글자 크기 ${FS_LABELS[i]}`);
+  }
+
+  function loadFontScale() {
+    let i = 1;
+    try {
+      const raw = Number.parseInt(localStorage.getItem(FS_KEY), 10);
+      if (Number.isFinite(raw) && raw >= 0 && raw < FS_STEPS.length) i = raw;
+    } catch (_) {}
+    applyFontScale(i, { save: false });
+  }
+
+  function bindFontControls() {
+    const dec = $('#font-dec');
+    const inc = $('#font-inc');
+    if (dec) dec.addEventListener('click', () => applyFontScale(fsState.idx - 1, { announce: true }));
+    if (inc) inc.addEventListener('click', () => applyFontScale(fsState.idx + 1, { announce: true }));
+  }
+
   /* ── 진행률 · 축하 ──────────────────────────────────────────────────── */
   function updateProgress(animate) {
     const count = state.solved.length;
@@ -1234,8 +1399,10 @@
       progressBar.setAttribute('aria-valuenow', String(count));
       progressBar.setAttribute('aria-valuemax', String(TOTAL));
     }
-    if (starCountEl) starCountEl.textContent = String(count);
-    if (starCounterEl) starCounterEl.setAttribute('aria-label', `모은 별 ${count}개, 모두 ${TOTAL}개`);
+    if (sqStars.length !== TOTAL) buildQuickStars();
+    if (sqCountEl) sqCountEl.textContent = String(count);
+    if (quickBar) quickBar.setAttribute('aria-label', `모은 별 ${count}개, 모두 ${TOTAL}개`);
+    sqStars.forEach((star, i) => star.classList.toggle('is-on', i < count));
     starSlots.forEach((slot, i) => slot.classList.toggle('is-on', i < count));
     if (starNote) {
       if (count >= TOTAL) starNote.textContent = `별 ${TOTAL}개를 모두 모았어요! 🎉`;
@@ -1243,11 +1410,20 @@
       else starNote.textContent = `별 ${count}개 모았어요! ${TOTAL - count}개 남았어요.`;
     }
     if (animate) {
-      if (starCounterEl) {
-        starCounterEl.classList.remove('is-pop');
-        void starCounterEl.offsetWidth;
-        starCounterEl.classList.add('is-pop');
+      const lastStar = sqStars[count - 1];
+      if (lastStar) {
+        lastStar.classList.remove('is-pop');
+        void lastStar.offsetWidth;
+        lastStar.classList.add('is-pop');
+        window.setTimeout(() => lastStar.classList.remove('is-pop'), 720);
       }
+      if (sqCountBox) {
+        sqCountBox.classList.remove('is-pop');
+        void sqCountBox.offsetWidth;
+        sqCountBox.classList.add('is-pop');
+        window.setTimeout(() => sqCountBox.classList.remove('is-pop'), 560);
+      }
+      showQuickToast(count >= TOTAL ? `+1 별! ${TOTAL}개 모두 모았어요! 🎉` : '+1 별!');
       const lastSlot = starSlots[count - 1];
       if (lastSlot) {
         lastSlot.style.transform = 'scale(1.55) rotate(14deg)';
@@ -1275,7 +1451,7 @@
   function launchConfetti() {
     if (reduced() || !confettiLayer) return;
     clearConfetti();
-    const colors = ['#5F0080', '#D9A8E8', '#E9D8F2', '#222222', '#FFFFFF'];
+    const colors = ['#2563EB', '#BFDBFE', '#DBEAFE', '#222222', '#FFFFFF'];
     for (let i = 0; i < 72; i += 1) {
       const piece = document.createElement('i');
       piece.className = 'confetti';
@@ -1399,6 +1575,7 @@
   /* ── 렌더링 ─────────────────────────────────────────────────────────── */
   function render() {
     if (!sectionsEl) return;
+    stopSpeaking();
     sectionsEl.innerHTML = (DATA.sections || []).map(sectionHtml).join('');
 
     // 문제 아래에 도움 영상 카드 배치 (같은 문제 뒤에 여러 개면 순서대로 쌓는다)
@@ -1473,6 +1650,8 @@
   function bindStaticEvents() {
     if (sectionsEl) {
       sectionsEl.addEventListener('click', (e) => {
+        const ttsEl = e.target.closest('[data-tts]');
+        if (ttsEl) { speakFromButton(ttsEl); return; }
         const swatch = e.target.closest('.swatch');
         if (swatch) { setPenColor(swatch.dataset.color); return; }
         const eraser = e.target.closest('[data-tool="eraser"]');
@@ -1520,6 +1699,10 @@
       });
     }
 
+    // 페이지를 떠나면 읽어주기 정지
+    window.addEventListener('pagehide', stopSpeaking);
+    window.addEventListener('beforeunload', stopSpeaking);
+
     // 잠긴 마무리 영상 카드
     if (finaleDetails) {
       const summary = finaleDetails.querySelector('summary');
@@ -1539,6 +1722,15 @@
   /* ── 시작 ───────────────────────────────────────────────────────────── */
   function init() {
     state.solved = loadState();
+    if (TTS_OK) {
+      loadTtsVoices();
+      try { window.speechSynthesis.addEventListener('voiceschanged', loadTtsVoices); } catch (_) {}
+    } else {
+      document.documentElement.classList.add('no-tts');
+    }
+    loadFontScale();
+    buildQuickStars();
+    bindFontControls();
     ensureDoneNote();
     renderFinaleVideos();
     bindStaticEvents();

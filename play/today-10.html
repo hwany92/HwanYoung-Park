@@ -19,12 +19,12 @@
   <link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon.png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 
-  <link rel="stylesheet" href="play.css?v=20270101c">
+  <link rel="stylesheet" href="play.css?v=20270101f">
 </head>
 <body class="play-body">
   <a class="skip-link" href="#play-main">본문 바로가기</a>
 
-  <!-- ── 상단 고정 바: 목록 · 진행 막대 · 별 카운터 ───────────────────── -->
+  <!-- ── 상단 고정 바: 목록 · 별 퀵 바(별 현황 + 글자 크기) · 진행 막대 ───────────────────── -->
   <header class="play-bar" id="play-bar">
     <div class="play-bar-inner">
       <a class="play-back" href="../index.html" aria-label="학습자료 목록으로 돌아가기">
@@ -35,9 +35,17 @@
         <span class="play-bar-stage">10편</span>
         <span class="play-bar-name">아기 토끼의 새해 떡국 잔치</span>
       </div>
-      <div class="star-counter" id="star-counter" aria-live="polite" aria-label="모은 별 0개, 모두 8개">
-        <span class="star-icon" aria-hidden="true">★</span>
-        <span id="star-count">0</span><span class="star-total">/ 8</span>
+    </div>
+
+    <!-- ── 별 퀵 바: 스크롤해도 상단에 따라오는 별 현황(☆/★ + 숫자) + 글자 크기 [가− 100% 가+] ── -->
+    <div class="star-quick" id="star-quick" aria-label="모은 별 0개, 모두 8개">
+      <div class="sq-stars" id="sq-stars" aria-hidden="true"></div>
+      <span class="sq-count" id="sq-count-box"><strong id="sq-count">0</strong><span class="sq-total">/ 8</span></span>
+      <span class="sq-toast" id="sq-toast" role="status"></span>
+      <div class="font-ctl" role="group" aria-label="글자 크기 조절">
+        <button class="font-btn" id="font-dec" type="button" aria-label="글자 작게">가<span class="font-sign" aria-hidden="true">−</span></button>
+        <span class="font-pct" id="font-pct" aria-hidden="true">100%</span>
+        <button class="font-btn" id="font-inc" type="button" aria-label="글자 크게">가<span class="font-sign" aria-hidden="true">+</span></button>
       </div>
     </div>
     <div class="progress-track" id="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" aria-label="학습 진행률">
@@ -250,6 +258,6 @@
   }
   </script>
   <script src="../js/progress.js?v=20270101b" defer></script>
-  <script src="play.js?v=20270101c" defer></script>
+  <script src="play.js?v=20270101f" defer></script>
 </body>
 </html>

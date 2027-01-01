@@ -1,21 +1,27 @@
 /* ==========================================================================
    엄마표학습지 — style.css
    1안 · 초미니멀 (제목 + 탭 + 한 줄 기록, 필터는 접기)
-   마켓컬리 스타일: 흰 배경 + 단일 포인트 컬러 #5F0080, 플랫 버튼(그림자 없음)
+   어린이 눈높이 3색 역할 분담: 틀·버튼·탭은 클린 블루 #2563EB 1색 통일,
+   과목 배지만 3색(수학 블루 #2563EB · 한자 그린 #16A34A · 한글수학·EBS 오렌지 #EA580C), 플랫 버튼(그림자 없음)
    모바일 우선(2단 카드) + 태블릿 3단 + 데스크톱 4단
    ========================================================================== */
 
 :root {
   --bg: #FFFFFF;
   --soft: #F7F7F7;
-  --tint: #F7F1FA;
+  --tint: #EFF6FF;
   --ink: #222222;
   --ink-2: #555555;
   --muted: #767676;
   --line: #EEEEEE;
   --line-2: #E5E5E5;
-  --brand: #5F0080;
-  --brand-strong: #4A0063;
+  --brand: #2563EB;
+  --brand-strong: #1D4ED8;
+  /* 과목별 3색 (배지에서만 구분) */
+  --cat-math: #2563EB;  --cat-math-tint: #EFF6FF;  --cat-math-ink: #1D4ED8;
+  --cat-hanja: #16A34A; --cat-hanja-tint: #F0FDF4; --cat-hanja-ink: #15803D;
+  --cat-today: #EA580C; --cat-today-tint: #FFF7ED; --cat-today-ink: #C2410C;
+  --cat-ebs: #EA580C;   --cat-ebs-tint: #FFF7ED;   --cat-ebs-ink: #C2410C;
   --radius: 8px;
   --container: 1200px;
 }
@@ -248,7 +254,7 @@ input, select { font: inherit; }
   transition: border-color .15s, box-shadow .15s;
 }
 #search-input::placeholder { color: #9E9E9E; font-size: 13.5px; }
-#search-input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(95, 0, 128, .09); }
+#search-input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
 #search-input::-webkit-search-cancel-button,
 #search-input::-webkit-search-decoration { display: none; -webkit-appearance: none; }
 .search-clear {
@@ -389,14 +395,22 @@ input, select { font: inherit; }
   background: var(--brand); border-color: var(--brand); color: #fff;
 }
 
-/* 배지: 무채색 + 포인트 컬러 한 가지만 */
+/* 배지: 과목 배지만 3색(수학 블루 · 한자 그린 · 한글·수학/EBS 오렌지), 나머지는 무채색 + 블루 */
 .badge {
   display: inline-flex; align-items: center;
   height: 20px; padding: 0 6px; border-radius: 4px;
   font-size: 10.5px; font-weight: 700; letter-spacing: -0.01em;
   line-height: 1; white-space: nowrap;
 }
-.badge-cat { background: var(--tint); color: var(--brand); }
+.badge-cat { background: var(--cat-math-tint); color: var(--cat-math-ink); }
+.card[data-cat="math"] .badge-cat,
+.badge-cat[data-cat="math"] { background: var(--cat-math-tint); color: var(--cat-math-ink); }
+.card[data-cat="hanja"] .badge-cat,
+.badge-cat[data-cat="hanja"] { background: var(--cat-hanja-tint); color: var(--cat-hanja-ink); }
+.card[data-cat="today"] .badge-cat,
+.badge-cat[data-cat="today"] { background: var(--cat-today-tint); color: var(--cat-today-ink); }
+.card[data-cat="ebs"] .badge-cat,
+.badge-cat[data-cat="ebs"] { background: var(--cat-ebs-tint); color: var(--cat-ebs-ink); }
 .badge-stage { background: #F4F4F4; color: var(--ink-2); }
 .badge-inline { flex: none; }
 .card-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 4px; }

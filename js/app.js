@@ -316,7 +316,7 @@
       </div>
       <div class="card-body">
         <div class="card-tags">
-          <span class="badge badge-cat">${esc(cat ? cat.label : m.category)}</span>
+          <span class="badge badge-cat" data-cat="${esc(m.category)}">${esc(cat ? cat.label : m.category)}</span>
           <span class="badge badge-stage">${esc(m.stage)}</span>
           <button class="done-toggle" type="button" data-done-toggle="${esc(m.id)}" aria-pressed="${done}" aria-label="${esc(m.title)} ${done ? '완료 해제' : '완료 표시'}" title="${done ? '완료 해제' : '완료 표시'}">
             <span class="done-toggle-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.6 4.6L19 7.4"/></svg></span>

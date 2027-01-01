@@ -89,7 +89,7 @@
     }
     .arc-back svg { width: 18px; height: 18px; }
     .arc-title {
-      margin: 0; min-width: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.03em;
+      margin: 0 auto 0 0; min-width: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.03em;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .arc-title b { color: var(--brand-dark); font-weight: 800; }
@@ -230,6 +230,113 @@
     }
     .ov-actions { display: grid; gap: 8px; margin-top: 14px; }
 
+    /* ── 닉네임 (상단 바 + 시작 화면) ─────────────────────────────────── */
+    .arc-nick {
+      flex: none; display: inline-flex; align-items: center; gap: 4px;
+      height: 36px; padding: 0 8px 0 7px; border-radius: 999px;
+      background: #FFFFFF; border: 1.5px solid #BFE1FA;
+      color: var(--ink);
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    .arc-nick:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(45, 156, 219, .18); }
+    .arc-nick-ico { flex: none; width: 16px; height: 16px; display: inline-flex; color: var(--brand-dark); }
+    .arc-nick-ico svg { width: 16px; height: 16px; display: block; }
+    .arc-nick input {
+      width: clamp(58px, 19vw, 92px); min-width: 0; padding: 0; margin: 0;
+      border: 0; background: transparent; outline: 0;
+      font: inherit; font-size: 12.5px; font-weight: 800; color: var(--ink); line-height: 1.2;
+      -webkit-appearance: none; appearance: none;
+    }
+    .arc-nick input::placeholder { color: #9AB0C4; font-weight: 700; }
+    .arc-nick-pen { flex: none; width: 13px; height: 13px; color: var(--brand-dark); opacity: .7; }
+
+    .nick-field {
+      display: flex; align-items: center; gap: 8px;
+      margin: 12px 0 0; padding: 0 2px;
+    }
+    .nick-label { flex: none; font-size: 12.5px; font-weight: 800; color: var(--ink-2); }
+    .nick-input {
+      flex: 1; min-width: 0; height: 42px; padding: 0 12px;
+      border: 1.5px solid #C7E1F7; border-radius: 12px;
+      background: #F8FBFF; color: var(--ink);
+      font: inherit; font-size: 15px; font-weight: 800; text-align: center;
+      -webkit-appearance: none; appearance: none;
+    }
+    .nick-input::placeholder { color: #9AB0C4; font-weight: 700; }
+    .nick-input:focus { border-color: var(--brand); background: #FFFFFF; box-shadow: 0 0 0 3px rgba(45, 156, 219, .16); }
+    .nick-hint { margin: 5px 0 0; font-size: 11px; font-weight: 600; color: var(--muted); }
+    .nick-field + .nick-hint + .btn { margin-top: 12px; }
+
+    /* ── 점수 구간별 등급 배지 ───────────────────────────────────────── */
+    .grade-badge {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      height: 24px; padding: 0 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; line-height: 1; white-space: nowrap;
+      vertical-align: middle;
+    }
+    .grade-badge-lg { height: 36px; padding: 0 16px; font-size: 15px; gap: 6px; }
+    .grade-sprout { background: #E7F8EC; color: #1B7A43; border: 1px solid #B5E6C6; }
+    .grade-star { background: #FFF4BF; color: #7A4E00; border: 1px solid #F1D46B; }
+    .grade-gold { background: linear-gradient(180deg, #FFE680, #FFC61A); color: #5A3B00; border: 1px solid #E8A800; box-shadow: 0 3px 8px rgba(232, 168, 0, .28); }
+    .grade-diamond { background: linear-gradient(180deg, #E0F4FF, #B5E2FF); color: #075E8F; border: 1px solid #8ED0F8; box-shadow: 0 3px 8px rgba(45, 156, 219, .22); }
+    .grade-master { background: linear-gradient(135deg, #7C3AED, #B388FF); color: #FFFFFF; border: 1px solid #7C3AED; box-shadow: 0 4px 12px rgba(124, 58, 237, .34); }
+    .ov-best .grade-badge { margin-left: 6px; }
+
+    .ov-who { margin: 6px 0 0; font-size: 13px; font-weight: 800; color: var(--ink-2); }
+    .ov-who b { color: var(--brand-dark); font-weight: 800; }
+    .nick-edit {
+      display: inline-flex; align-items: center; gap: 3px; margin-left: 4px;
+      padding: 3px 8px; border-radius: 999px;
+      background: var(--brand-soft); border: 1px solid #BFE1FA;
+      color: var(--brand-dark); font-size: 11px; font-weight: 800;
+    }
+    .nick-edit:hover { border-color: var(--brand); }
+    .ov-grade { margin: 8px 0 0; }
+    .ov-top5 {
+      display: inline-flex; align-items: center; gap: 4px; margin: 8px 0 0;
+      padding: 4px 12px; border-radius: 999px;
+      background: linear-gradient(180deg, #D9FBE8, #B6F2D2); color: #0B6A43;
+      border: 1px solid #7FDDAE;
+      font-size: 12.5px; font-weight: 800;
+    }
+    .ov-top5 b { font-weight: 900; }
+
+    /* ── 우리 기기 TOP 5 랭킹 보드 ──────────────────────────────────── */
+    .rank-board {
+      margin-top: 12px; padding: 9px 9px 8px;
+      border-radius: 16px; background: #F3F9FF; border: 1px solid var(--line);
+      text-align: left;
+    }
+    .rank-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 0 2px 6px; }
+    .rank-title { font-size: 12px; font-weight: 800; color: var(--ink-2); letter-spacing: -0.01em; white-space: nowrap; }
+    .rank-title b { color: var(--brand-dark); font-weight: 900; }
+    .rank-sub { font-size: 10px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .rank-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+    .rank-row {
+      display: flex; align-items: center; gap: 7px;
+      min-height: 30px; padding: 2px 8px 2px 4px;
+      border-radius: 10px; background: #FFFFFF; border: 1px solid #E3EEF9;
+      font-size: 12.5px; font-weight: 700; color: var(--ink-2);
+    }
+    .rank-row.is-new {
+      border-color: #F5C21A; background: #FFFBEA;
+      box-shadow: 0 0 0 2px rgba(255, 198, 26, .24);
+    }
+    .rank-medal {
+      flex: none; display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: #EEF4FA; color: var(--muted);
+      font-size: 11px; font-weight: 900; line-height: 1;
+    }
+    .rank-row.r1 .rank-medal { background: linear-gradient(180deg, #FFE680, #FFC107); color: #6B4A00; box-shadow: 0 2px 6px rgba(224, 168, 0, .35); font-size: 13px; }
+    .rank-row.r2 .rank-medal { background: linear-gradient(180deg, #F4F8FC, #C7D2DE); color: #3E4E60; box-shadow: 0 2px 6px rgba(120, 140, 160, .3); font-size: 13px; }
+    .rank-row.r3 .rank-medal { background: linear-gradient(180deg, #FBD3B0, #E39B65); color: #6B3410; box-shadow: 0 2px 6px rgba(200, 120, 60, .3); font-size: 13px; }
+    .rank-nick { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; color: var(--ink); }
+    .rank-date { flex: none; font-size: 10px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .rank-score { flex: none; font-size: 12.5px; font-weight: 800; color: var(--brand-dark); font-variant-numeric: tabular-nums; }
+    .rank-score small { margin-left: 1px; font-size: 10px; font-weight: 700; color: var(--ink-2); }
+    .rank-empty { margin: 2px 2px 4px; font-size: 12px; font-weight: 700; color: var(--muted); text-align: center; }
+
     /* ── 푸터 ────────────────────────────────────────────────────────── */
     .arc-foot {
       flex: none; padding: 4px 16px calc(10px + env(safe-area-inset-bottom));
@@ -238,6 +345,13 @@
     .arc-foot a { color: var(--brand-dark); font-weight: 700; }
 
     /* ── 화면 크기별 ────────────────────────────────────────────────── */
+    @media (max-width: 480px) {
+      /* 상단 바에 닉네임 칸이 들어가므로 좁은 화면에서는 제목(h1)을 읽기용으로만 남긴다 */
+      .arc-title {
+        position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+        overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+      }
+    }
     @media (max-width: 400px) {
       .arc-top { padding-left: 10px; padding-right: 10px; }
       .arc-title { font-size: 14.5px; }
@@ -267,6 +381,11 @@
       <span>자료실</span>
     </a>
     <h1 class="arc-title">별똥별 팡팡! <b>아케이드</b></h1>
+    <label class="arc-nick" for="nick-top" title="닉네임 바꾸기 (최대 10글자)">
+      <span class="arc-nick-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span>
+      <input id="nick-top" type="text" maxlength="10" placeholder="별사냥꾼" aria-label="닉네임 (최대 10글자)" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+      <svg class="arc-nick-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    </label>
     <p class="arc-best" aria-label="최고 점수">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4L2.8 9.3l6.4-.8z" fill="#F5B800"/></svg>
       <span id="top-best">0</span>
@@ -299,8 +418,14 @@
             <li><span class="dot-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20.4S4 15 4 9.6A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.6c0 5.4-8 10.8-8 10.8z" fill="#FF5C8A"/></svg></span>하트는 목숨 하나 회복!</li>
             <li><span class="dot-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17.5a3.6 3.6 0 0 1-.4-7.2A4.6 4.6 0 0 1 15 8.6a3.9 3.9 0 0 1 3.4 8.9z" fill="#8592A8"/><path d="M9.6 11.6l1.6 1.4-1.6 1.4M14.4 11.6L12.8 13l1.6 1.4" fill="none" stroke="#2A3446" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>회색 먹구름은 터치 금지!<em>-목숨 1</em></li>
           </ul>
+          <div class="nick-field">
+            <label class="nick-label" for="nick-start">닉네임</label>
+            <input id="nick-start" class="nick-input" type="text" maxlength="10" placeholder="별사냥꾼" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-describedby="nick-hint">
+          </div>
+          <p class="nick-hint" id="nick-hint">최대 10글자 · 비워 두면 ‘별사냥꾼’ · 위쪽 칸에서도 바꿀 수 있어요</p>
           <button class="btn btn-primary" id="btn-start" type="button">시작하기</button>
-          <p class="ov-best">최고 점수 <strong id="start-best">0</strong></p>
+          <p class="ov-best">최고 점수 <strong id="start-best">0</strong> <span class="grade-badge" id="start-grade">🌱 새씨</span></p>
+          <section class="rank-board" id="start-rank" aria-label="우리 기기 TOP 5 랭킹"></section>
         </div>
       </div>
 
@@ -309,9 +434,13 @@
         <div class="ov-card">
           <p class="ov-eyebrow" id="over-eyebrow">30초 끝!</p>
           <h2 class="ov-title" id="over-title">잘했어요!</h2>
+          <p class="ov-who"><b id="over-nick">별사냥꾼</b> 님의 오늘 등급<button class="nick-edit" id="over-nick-edit" type="button" title="위쪽 닉네임 칸에서 바꿀 수 있어요">✏️ 바꾸기</button></p>
+          <p class="ov-grade"><span class="grade-badge grade-badge-lg grade-sprout" id="over-grade">🌱 새씨</span></p>
           <p class="ov-final">이번 점수<strong class="ov-score" id="over-score">0<small>점</small></strong></p>
           <p class="ov-record" id="over-record" hidden>★ 신기록 달성!</p>
+          <p class="ov-top5" id="over-top5" hidden>🎉 TOP 5 진입! <b id="over-top5-rank">1위</b></p>
           <p class="ov-best">최고 점수 <strong id="over-best">0</strong></p>
+          <section class="rank-board" id="over-rank" aria-label="우리 기기 TOP 5 랭킹"></section>
           <div class="ov-actions">
             <button class="btn btn-primary" id="btn-retry" type="button">다시 하기</button>
             <a class="btn btn-ghost" href="../index.html">자료실로 돌아가기</a>
@@ -351,8 +480,24 @@
     const overEyebrow = document.getElementById('over-eyebrow');
     const btnStart = document.getElementById('btn-start');
     const btnRetry = document.getElementById('btn-retry');
+    // 닉네임 · 등급 배지 · TOP 5 랭킹
+    const nickTop = document.getElementById('nick-top');
+    const nickStart = document.getElementById('nick-start');
+    const startGrade = document.getElementById('start-grade');
+    const overNick = document.getElementById('over-nick');
+    const overGrade = document.getElementById('over-grade');
+    const overTop5 = document.getElementById('over-top5');
+    const overTop5Rank = document.getElementById('over-top5-rank');
+    const overNickEdit = document.getElementById('over-nick-edit');
+    const startRankEl = document.getElementById('start-rank');
+    const overRankEl = document.getElementById('over-rank');
 
-    const BEST_KEY = 'arcade-star-best-v1';
+    const BEST_KEY = 'arcade-star-best-v1';     // 기존 최고 점수 키는 그대로 호환 유지
+    const NICK_KEY = 'arcade-player-nick-v1';
+    const RANK_KEY = 'arcade-ranking-v1';
+    const DEFAULT_NICK = '별사냥꾼';
+    const NICK_MAX = 10;
+    const RANK_MAX = 5;
     const BASE_TITLE = document.title;
     const DURATION = 30;
     const MAX_LIVES = 3;
@@ -366,6 +511,8 @@
     let items = [], particles = [], floats = [], rings = [];
     let spawnTimer = 0.25, lastTs = 0, rafId = 0, bgT = 0;
     let shake = 0, flash = 0, scorePop = 0;
+    let currentNick = DEFAULT_NICK;  // 이번 판에 기록될 닉네임
+    let ranking = [];                // 우리 기기 TOP 5 [{ nick, score, rank, date }]
     const bgStars = [];
     const pointer = { down: false, x: 0, y: 0, pad: 14, id: null };
 
@@ -378,6 +525,142 @@
     }
     function saveBest(v) {
       try { window.localStorage.setItem(BEST_KEY, String(v)); } catch (err) { /* 저장 불가 환경은 그냥 넘어감 */ }
+    }
+
+    /* ── 점수 구간별 등급 배지 ─────────────────────────────────────── */
+    const GRADES = [
+      { min: 0, cls: 'grade-sprout', emoji: '🌱', label: '새싹' },
+      { min: 100, cls: 'grade-star', emoji: '⭐', label: '별 사냥꾼' },
+      { min: 300, cls: 'grade-gold', emoji: '🥇', label: '골드' },
+      { min: 600, cls: 'grade-diamond', emoji: '💎', label: '다이아' },
+      { min: 1000, cls: 'grade-master', emoji: '👑', label: '별빛 마스터' },
+    ];
+    function gradeFor(value) {
+      let hit = GRADES[0];
+      for (const g of GRADES) if (value >= g.min) hit = g;
+      return hit;
+    }
+    function setGradeBadge(el, value, base) {
+      if (!el) return;
+      const g = gradeFor(value);
+      el.className = `${base} ${g.cls}`;
+      el.textContent = `${g.emoji} ${g.label}`;
+    }
+
+    /* ── 닉네임 (arcade-player-nick-v1) ─────────────────────────────── */
+    function normalizeNick(raw) {
+      const text = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim();
+      if (!text) return '';
+      return Array.from(text).slice(0, NICK_MAX).join('').trim();
+    }
+    function loadNick() {
+      try { return normalizeNick(window.localStorage.getItem(NICK_KEY)); } catch (err) { return ''; }
+    }
+    function saveNick(nick) {
+      try { window.localStorage.setItem(NICK_KEY, nick); } catch (err) { /* 저장 불가 환경은 그냥 넘어감 */ }
+    }
+    function syncNickInputs(except) {
+      [nickTop, nickStart].forEach((el) => {
+        if (!el || el === except) return;
+        if (el.value !== currentNick) el.value = currentNick;
+      });
+    }
+    function onNickInput(e) {
+      const el = e.target;
+      const clean = normalizeNick(el.value);
+      if (!clean) return;                     // 입력 중 비워 둔 상태는 두고, 포커스가 빠질 때 되돌린다
+      if (clean !== el.value) el.value = clean; // 10글자 초과·여분 공백 정리
+      if (clean === currentNick) return;
+      currentNick = clean;
+      saveNick(currentNick);
+      syncNickInputs(el);
+    }
+    function onNickBlur(e) {
+      if (!normalizeNick(e.target.value)) e.target.value = currentNick;
+    }
+    // 시작하기·다시 하기 직전에 입력칸에 남은 값을 한 번 더 반영한다
+    function commitNick() {
+      const fromStart = nickStart ? normalizeNick(nickStart.value) : '';
+      const fromTop = nickTop ? normalizeNick(nickTop.value) : '';
+      currentNick = fromStart || fromTop || currentNick || DEFAULT_NICK;
+      saveNick(currentNick);
+      syncNickInputs();
+    }
+
+    /* ── 우리 기기 TOP 5 랭킹 (arcade-ranking-v1) ────────────────────── */
+    function todayStamp() {
+      const d = new Date();
+      const p = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    }
+    function formatRankDate(stamp) {
+      const parts = String(stamp || '').split('-');
+      return parts.length === 3 ? `${parts[1]}.${parts[2]}` : '';
+    }
+    function loadRanking() {
+      try {
+        const raw = window.localStorage.getItem(RANK_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        const out = [];
+        parsed.forEach((row) => {
+          if (!row || typeof row !== 'object') return;
+          const sc = Math.round(Number(row.score));
+          if (!Number.isFinite(sc) || sc <= 0) return;
+          out.push({
+            nick: normalizeNick(row.nick) || DEFAULT_NICK,
+            score: sc,
+            date: typeof row.date === 'string' ? row.date : '',
+          });
+        });
+        out.sort((a, b) => b.score - a.score);
+        return out.slice(0, RANK_MAX).map((row, i) => ({ nick: row.nick, score: row.score, rank: i + 1, date: row.date }));
+      } catch (err) { return []; }
+    }
+    function saveRanking(list) {
+      try {
+        window.localStorage.setItem(RANK_KEY, JSON.stringify(list.slice(0, RANK_MAX).map((row, i) => ({
+          nick: row.nick, score: row.score, rank: i + 1, date: row.date,
+        }))));
+      } catch (err) { /* 저장 불가 환경은 그냥 넘어감 */ }
+    }
+    // 이번 판 점수를 TOP 5에 끼워 넣는다. 같은 점수면 먼저 세운 기록이 위.
+    function recordScore(value, nick) {
+      const list = ranking.map((row) => ({ nick: row.nick, score: row.score, date: row.date }));
+      if (!(value > 0)) return { rank: 0, list: ranking };  // 0점은 랭킹에 남기지 않는다
+      const entry = { nick: nick || DEFAULT_NICK, score: Math.round(value), date: todayStamp() };
+      let idx = list.length;
+      for (let i = 0; i < list.length; i += 1) {
+        if (list[i].score < entry.score) { idx = i; break; }
+      }
+      if (idx >= RANK_MAX) return { rank: 0, list: ranking };
+      list.splice(idx, 0, entry);
+      const trimmed = list.slice(0, RANK_MAX).map((row, i) => ({ nick: row.nick, score: row.score, rank: i + 1, date: row.date }));
+      saveRanking(trimmed);
+      return { rank: idx + 1, list: trimmed };
+    }
+    const escHtml = (value = '') => String(value).replace(/[&<>"']/g, (c) => (
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+    ));
+    function renderRankBoard(el, highlight = 0) {
+      if (!el) return;
+      const head = '<div class="rank-head"><span class="rank-title">🏆 우리 기기 <b>TOP 5</b></span><span class="rank-sub">이 브라우저에 저장</span></div>';
+      if (!ranking.length) {
+        el.innerHTML = `${head}<p class="rank-empty">아직 기록이 없어요. 첫 별을 모아 1위에 도전해 보세요!</p>`;
+        return;
+      }
+      const rows = ranking.map((row, i) => {
+        const rank = i + 1;
+        const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : String(rank);
+        return `<li class="rank-row r${rank}${rank === highlight ? ' is-new' : ''}">`
+          + `<span class="rank-medal" aria-label="${rank}위">${medal}</span>`
+          + `<span class="rank-nick">${escHtml(row.nick)}</span>`
+          + `<span class="rank-date">${escHtml(formatRankDate(row.date))}</span>`
+          + `<span class="rank-score">${row.score}<small>점</small></span>`
+          + '</li>';
+      }).join('');
+      el.innerHTML = `${head}<ol class="rank-list">${rows}</ol>`;
     }
 
     /* ── 크기 ───────────────────────────────────────────────────────── */
@@ -433,6 +716,7 @@
 
     /* ── 게임 시작·종료 ─────────────────────────────────────────────── */
     function startGame() {
+      commitNick();
       score = 0; combo = 0; maxCombo = 0; lives = MAX_LIVES;
       timeLeft = DURATION; elapsed = 0;
       items = []; particles = []; floats = []; rings = [];
@@ -450,17 +734,31 @@
       timeLeft = Math.max(0, timeLeft);
       items = []; particles = []; floats = []; rings = [];
       pointer.down = false; pointer.id = null;
-      const isRecord = score > best && score > 0;
-      if (isRecord) { best = score; saveBest(best); }
+      const finalScore = score;
+      const isRecord = finalScore > best && finalScore > 0;
+      if (isRecord) { best = finalScore; saveBest(best); }
       topBest.textContent = String(best);
       startBest.textContent = String(best);
-      overScore.innerHTML = `${score}<small>점</small>`;
+      setGradeBadge(startGrade, best, 'grade-badge');
+      overScore.innerHTML = `${finalScore}<small>점</small>`;
       overBest.textContent = String(best);
       overRecord.hidden = !isRecord;
+
+      // 닉네임과 등급 배지, 우리 기기 TOP 5 랭킹에 기록
+      const playedBy = currentNick || DEFAULT_NICK;
+      const result = recordScore(finalScore, playedBy);
+      ranking = result.list;
+      if (overNick) overNick.textContent = playedBy;
+      setGradeBadge(overGrade, finalScore, 'grade-badge grade-badge-lg');
+      if (overTop5) overTop5.hidden = !(result.rank > 0);
+      if (overTop5Rank) overTop5Rank.textContent = `${result.rank}위`;
+      renderRankBoard(startRankEl);
+      renderRankBoard(overRankEl, result.rank);
+
       overEyebrow.textContent = lives <= 0 ? '먹구름에 당했어요!' : '30초 끝!';
-      overTitle.textContent = isRecord ? '신기록! 최고예요!' : (lives <= 0 ? '아이쿠, 먹구름!' : (score >= 300 ? '대단해요!' : '잘했어요!'));
+      overTitle.textContent = isRecord ? '신기록! 최고예요!' : (lives <= 0 ? '아이쿠, 먹구름!' : (finalScore >= 300 ? '대단해요!' : '잘했어요!'));
       document.title = isRecord
-        ? `★ ${score}점 신기록! · 별똥별 팡팡! 아케이드 | 엄마표학습지`
+        ? `★ ${finalScore}점 신기록! · 별똥별 팡팡! 아케이드 | 엄마표학습지`
         : document.title;
       setState('over');
     }
@@ -623,6 +921,21 @@
 
     btnStart.addEventListener('click', startGame);
     btnRetry.addEventListener('click', startGame);
+
+    // 닉네임 입력칸 (상단 바 + 시작 화면) — 둘은 항상 같은 값을 가리킨다
+    [nickTop, nickStart].forEach((el) => {
+      if (!el) return;
+      el.addEventListener('input', onNickInput);
+      el.addEventListener('blur', onNickBlur);
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
+    });
+    // 결과 화면의 '✏️ 바꾸기' → 상단 닉네임 칸으로 이동
+    if (overNickEdit && nickTop) {
+      overNickEdit.addEventListener('click', () => {
+        nickTop.focus();
+        try { nickTop.select(); } catch (err) { /* noop */ }
+      });
+    }
 
     /* ── 게임 루프 ──────────────────────────────────────────────────── */
     function tick(ts) {
@@ -936,6 +1249,14 @@
     best = loadBest();
     topBest.textContent = String(best);
     startBest.textContent = String(best);
+    setGradeBadge(startGrade, best, 'grade-badge');
+    const storedNick = loadNick();
+    currentNick = storedNick || DEFAULT_NICK;
+    if (!storedNick) saveNick(currentNick);   // 첫 접속 기본 닉네임을 저장해 둔다
+    syncNickInputs();
+    ranking = loadRanking();
+    renderRankBoard(startRankEl);
+    renderRankBoard(overRankEl);
     renderLives();
 
     if (typeof ResizeObserver === 'function') {
@@ -959,6 +1280,9 @@
           state, score, best, lives, combo, timeLeft: +timeLeft.toFixed(2), maxCombo,
           itemCount: items.length,
           items: items.map((it) => ({ type: it.type, x: Math.round(it.x), y: Math.round(it.y), r: Math.round(it.r) })),
+          nick: currentNick,
+          grade: gradeFor(score).label,
+          ranking: ranking.map((row) => ({ nick: row.nick, score: row.score, rank: row.rank, date: row.date })),
         };
       },
       canvasSize() { return { W, H, dpr }; },

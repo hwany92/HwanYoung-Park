@@ -223,6 +223,20 @@ input { font: inherit; }
   color: var(--muted); font-size: 12px; font-weight: 700;
 }
 
+/* ── 이미 완료한 학습지 안내 (js/progress.js · momstudy-done-v1) ──────────── */
+.done-note {
+  display: flex; align-items: center; gap: 6px;
+  width: fit-content; max-width: 100%;
+  margin: 12px auto 0; padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--sun-soft); border: 1.5px solid #F1D151;
+  color: var(--sun-ink);
+  font-size: 12.5px; font-weight: 800; line-height: 1.4;
+  text-align: left;
+}
+.done-note[hidden] { display: none; }
+.done-note-ico { flex: none; line-height: 1; }
+
 /* ── QUEST 섹션 ─────────────────────────────────────────────────────────── */
 .quest-section { margin-top: 26px; scroll-margin-top: 104px; }
 .section-head { margin: 0 4px 12px; }
@@ -855,9 +869,9 @@ input { font: inherit; }
 .btn-main svg { width: 18px; height: 18px; flex: none; }
 .btn-pdf { background: var(--brand); color: #fff; box-shadow: 0 5px 14px rgba(45, 156, 219, .26); }
 .btn-pdf:hover { background: var(--brand-strong); }
-.btn-reset { background: #fff; border: 1.5px solid var(--line-strong); color: var(--ink); }
-.btn-reset:hover { background: var(--brand-soft); border-color: #A9D6F5; }
-.btn-reset.is-armed { background: #FFF3C7; border-color: #EBC530; color: #7A5200; }
+.btn-reset { background: #FFF3C7; border: 1.5px solid #EBC530; color: #7A5200; }
+.btn-reset:hover { background: #FFE98F; border-color: #E0B600; }
+.btn-reset.is-armed { background: #FF8A3D; border-color: #FF8A3D; color: #fff; }
 .btn-list { background: #fff; border: 1.5px solid var(--line-strong); color: var(--brand-dark); }
 .btn-list:hover { background: var(--brand-soft); border-color: #A9D6F5; }
 

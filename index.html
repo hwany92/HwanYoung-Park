@@ -38,7 +38,7 @@
   <meta name="twitter:description" content="매일 아침 한 장, 한글·수학 학습지와 대한검정회 한자 6급·7급·8급 초등 한자 무료 프린트, EBS 한국사 활동지를 A4 PDF로 무료로 받아가세요.">
   <meta name="twitter:image" content="https://hwany92.github.io/HwanYoung-Park/assets/og-image.jpg">
 
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=20270101b">
 
   <script type="application/ld+json">
   {
@@ -95,8 +95,8 @@
       <h1 id="hero-title">매일 아침 한 장,<br><span class="hero-hl">엄마표학습지</span></h1>
       <p class="hero-desc">하루 10~15분 분량의 한글·수학 학습지, 대한검정회 한자 급수별 문제집, EBS 「역사가 술술」 한국사 활동지를 A4 PDF로 무료로 받아가세요.</p>
       <ul class="hero-stats" aria-label="학습자료 현황">
-        <li><strong id="stat-total">11</strong>종 무료 PDF</li>
-        <li><strong id="stat-tabs">3</strong>개 분류</li>
+        <li><strong id="stat-total">19</strong>종 무료 PDF</li>
+        <li><strong id="stat-tabs">4</strong>개 분류</li>
         <li>매일 아침 업데이트</li>
       </ul>
     </div>
@@ -121,6 +121,22 @@
         여기에 광고 코드를 붙여넣으세요
       </aside>
       -->
+
+      <!-- ── 내 공부 기록 (로그인 없이 이 브라우저에만 저장 · js/progress.js) ── -->
+      <section class="my-progress" id="my-progress" aria-labelledby="mp-title">
+        <div class="mp-top">
+          <p class="mp-title" id="mp-title"><span class="mp-ico" aria-hidden="true">📒</span>내 공부 기록</p>
+          <div class="mp-pills">
+            <span class="mp-pill mp-star"><span class="mp-emoji">⭐</span> <span><strong id="mp-stars">0</strong>개</span></span>
+            <span class="mp-pill mp-arcade" id="mp-arcade" hidden><span class="mp-emoji">🎮</span> <span>미니게임 최고 <strong id="mp-arcade-best">0</strong>점</span></span>
+          </div>
+        </div>
+        <div class="mp-bottom">
+          <p class="mp-count" id="mp-count" aria-live="polite"><strong id="mp-done">0</strong> / <span id="mp-total">19</span>장 완료</p>
+          <div class="mp-track" id="mp-track" role="progressbar" aria-label="완료한 학습지 진행률" aria-valuemin="0" aria-valuemax="19" aria-valuenow="0"><span class="mp-fill" id="mp-fill"></span></div>
+          <button class="mp-reset" id="mp-reset" type="button">기록 초기화</button>
+        </div>
+      </section>
 
       <div class="controls" id="controls">
         <div class="search-row">
@@ -262,7 +278,7 @@
       <p style="margin:12px 0 6px;">
         <img src="https://hits.sh/hwany92.github.io/HwanYoung-Park.svg?label=%EB%B0%A9%EB%AC%B8%EC%9E%90&color=2d9cdb&labelColor=1b2b3f&style=flat-square" alt="방문자 수" height="20" loading="lazy">
       </p>
-      <p class="footer-copy">© 2026 엄마표학습지 <span>·</span> welcome-park <span>·</span> blog.naver.com/welcome-park</p>
+      <p class="footer-copy">© 2027 엄마표학습지 <span>·</span> welcome-park <span>·</span> blog.naver.com/welcome-park</p>
     </div>
   </footer>
 
@@ -308,6 +324,7 @@
     </div>
   </dialog>
 
-  <script src="js/app.js" defer></script>
+  <script src="js/progress.js?v=20270101b" defer></script>
+  <script src="js/app.js?v=20270101b" defer></script>
 </body>
 </html>

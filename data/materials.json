@@ -34,7 +34,8 @@
     {
       "id": "reading",
       "label": "국어 지문·읽기",
-      "desc": "짧은 지문과 독해 문제로 읽는 힘을 기르는 자료"
+      "desc": "짧은 지문과 독해 문제로 읽는 힘을 기르는 자료",
+      "upcoming": true
     }
   ],
   "subjects": [

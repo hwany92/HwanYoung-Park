@@ -210,6 +210,64 @@ input, select { font: inherit; }
 /* ── 자료 목록 영역 ───────────────────────────────────────────────────── */
 .materials { padding-block: 16px 48px; }
 
+/* ── 내 공부 기록 요약 바 (localStorage · js/progress.js) ─────────────── */
+.my-progress {
+  margin: 4px 0 12px;
+  padding: 11px 14px 12px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #FFFBEA 0%, #F5FAFF 55%, #ECF7FF 100%);
+  border: 1px solid #DFECF8;
+  box-shadow: var(--shadow-sm);
+}
+.mp-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.mp-title {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin: 0; font-size: 13.5px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em;
+}
+.mp-ico { font-size: 14px; line-height: 1; }
+.mp-pills { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-left: 2px; }
+.mp-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 24px; padding: 0 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.mp-emoji { line-height: 1; }
+.mp-star { background: var(--sun-soft); border: 1px solid #F1D46B; color: var(--sun-ink); }
+.mp-star strong { font-weight: 800; }
+.mp-arcade { background: #E3F4FF; border: 1px solid #BFE1FA; color: #175E93; }
+.mp-arcade strong { font-weight: 800; }
+.mp-reset {
+  margin-left: auto; flex: none;
+  padding: 4px 2px; border-radius: 6px;
+  font-size: 12px; font-weight: 600; color: var(--muted);
+  text-decoration: underline; text-underline-offset: 2px; white-space: nowrap;
+}
+.mp-reset:hover { color: var(--ink-2); }
+.mp-reset:disabled { opacity: .45; text-decoration: none; cursor: default; }
+.mp-bottom { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.mp-count {
+  margin: 0; flex: none; white-space: nowrap;
+  font-size: 12.5px; font-weight: 700; color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.mp-count strong { font-size: 15px; font-weight: 800; color: var(--brand-dark); }
+.mp-track {
+  flex: 1; min-width: 60px; height: 9px; border-radius: 999px;
+  background: #E1EEF9; overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(27, 43, 63, .08);
+}
+.mp-fill {
+  display: block; width: 0%; height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, #FFD93D 0%, #FFB800 55%, #FF9F43 100%);
+  transition: width .35s ease;
+}
+@media (max-width: 480px) {
+  .my-progress { padding: 10px 12px 11px; }
+  .mp-pills { margin-left: 0; }
+  .mp-title { font-size: 13px; }
+}
+
 .controls {
   margin: 4px 0 16px;
   padding: 14px;
@@ -345,6 +403,48 @@ input, select { font: inherit; }
   box-shadow: inset 0 0 0 1px rgba(27, 43, 63, .06);
   border-radius: 19px 19px 0 0;
   pointer-events: none;
+}
+
+/* 완료 도장 배지 + 작은 완료 체크 버튼 (종이 PDF로 푼 경우에도 직접 체크) */
+.card.is-done { border-color: #A9E3C9; }
+.done-stamp {
+  position: absolute; top: 9px; right: 9px; z-index: 2;
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 4px 8px; border-radius: 10px;
+  background: rgba(255, 255, 255, .94);
+  border: 2px solid #16A36A;
+  color: #0E8A55;
+  font-size: 11.5px; font-weight: 900; letter-spacing: -0.01em; line-height: 1.1;
+  box-shadow: 0 4px 10px rgba(22, 163, 106, .22);
+  transform: rotate(-7deg);
+  pointer-events: none; white-space: nowrap;
+}
+.done-stamp[hidden] { display: none; }
+.done-toggle {
+  position: absolute; right: 8px; bottom: 8px; z-index: 2;
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 30px; padding: 0 10px 0 4px; border-radius: 999px;
+  background: rgba(255, 255, 255, .94);
+  border: 1.5px solid #CFE3F4;
+  color: var(--ink-2); font-size: 11.5px; font-weight: 800;
+  box-shadow: 0 3px 8px rgba(27, 43, 63, .14);
+  transition: background .15s, border-color .15s, color .15s, transform .1s;
+}
+.done-toggle:hover { border-color: var(--brand); color: var(--brand-dark); }
+.done-toggle:active { transform: scale(.96); }
+.done-toggle-box {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #F1F7FD; border: 1.5px solid #C5D9EC; color: #B4C8DC;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.done-toggle-box svg { width: 13px; height: 13px; }
+.done-toggle[aria-pressed="true"] {
+  background: #16A36A; border-color: #16A36A; color: #fff;
+  box-shadow: 0 4px 10px rgba(22, 163, 106, .3);
+}
+.done-toggle[aria-pressed="true"] .done-toggle-box {
+  background: #fff; border-color: #fff; color: #0E8A55;
 }
 
 .badge {

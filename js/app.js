@@ -62,6 +62,15 @@
     pvActions: $('#pv-actions'),
     pvCredit: $('#pv-credit'),
     pvClose: $('#pv-close'),
+    // 내 공부 기록 요약 바
+    mpDone: $('#mp-done'),
+    mpTotal: $('#mp-total'),
+    mpFill: $('#mp-fill'),
+    mpTrack: $('#mp-track'),
+    mpStars: $('#mp-stars'),
+    mpArcade: $('#mp-arcade'),
+    mpArcadeBest: $('#mp-arcade-best'),
+    mpReset: $('#mp-reset'),
   };
 
   /* ── 유틸 ─────────────────────────────────────────────────────────── */
@@ -85,6 +94,73 @@
   const countForTab = (tabId) => (
     tabId === 'all' ? data.materials.length : data.materials.filter((m) => m.category === tabId).length
   );
+
+  /* ── 내 공부 기록 (localStorage · js/progress.js) ──────────────────── */
+  const progress = () => window.MomStudy || null;
+  const doneSet = () => new Set(progress() ? progress().getDone() : []);
+
+  // 마지막으로 고른 필터(탭·학년·과목·정렬)를 저장한다
+  function persistFilter() {
+    if (!progress()) return;
+    progress().saveFilter({ tab: state.tab, grade: state.grade, subject: state.subject, sort: state.sort });
+  }
+
+  // 저장해 둔 필터를 되살린다. 데이터에 없는 값은 안전하게 무시한다
+  function restoreFilter() {
+    if (!progress()) return;
+    const saved = progress().getFilter();
+    if (!saved) return;
+    const tabIds = ['all', ...(data.categories || []).map((c) => c.id)];
+    const gradeIds = ['all', ...(data.grades || []).map((g) => g.id)];
+    const subjectIds = ['all', ...(data.subjects || []).map((s) => s.id)];
+    if (saved.tab && tabIds.includes(saved.tab)) state.tab = saved.tab;
+    if (saved.grade && gradeIds.includes(saved.grade)) state.grade = saved.grade;
+    if (saved.subject && subjectIds.includes(saved.subject)) state.subject = saved.subject;
+    if (saved.sort && ['newest', 'oldest', 'title'].includes(saved.sort)) {
+      state.sort = saved.sort;
+      if (els.sort) els.sort.value = state.sort;
+    }
+  }
+
+  // 카드 한 장의 완료 표시(도장·체크 버튼)를 켜거나 끈다
+  function applyCardDone(card, on) {
+    if (!card) return;
+    card.classList.toggle('is-done', on);
+    const stamp = card.querySelector('[data-done-stamp]');
+    if (stamp) stamp.hidden = !on;
+    const btn = card.querySelector('[data-done-toggle]');
+    if (btn) {
+      const title = (card.querySelector('.card-title') || {}).textContent || '학습지';
+      btn.setAttribute('aria-pressed', String(on));
+      btn.setAttribute('aria-label', `${title} ${on ? '완료 해제' : '완료로 표시'}`);
+      btn.title = on ? '완료 해제' : '완료로 표시';
+    }
+  }
+
+  // 요약 바(완료 장수·진행바·별·미니게임 최고 점수)와 카드 완료 표시를 한 번에 갱신
+  function refreshProgressUI() {
+    if (!els.mpDone) return;
+    const ids = doneSet();
+    const total = data ? data.materials.length : 0;
+    const doneCount = data ? data.materials.filter((m) => ids.has(m.id)).length : ids.size;
+    const pct = total ? Math.round((doneCount / total) * 100) : 0;
+
+    els.mpDone.textContent = String(doneCount);
+    if (els.mpTotal) els.mpTotal.textContent = String(total);
+    if (els.mpStars) els.mpStars.textContent = String(doneCount);
+    if (els.mpFill) els.mpFill.style.width = `${pct}%`;
+    if (els.mpTrack) {
+      els.mpTrack.setAttribute('aria-valuemax', String(total));
+      els.mpTrack.setAttribute('aria-valuenow', String(doneCount));
+      els.mpTrack.setAttribute('aria-valuetext', `${total}장 중 ${doneCount}장 완료`);
+    }
+    const best = progress() ? progress().getArcadeBest() : 0;
+    if (els.mpArcade) els.mpArcade.hidden = best <= 0;
+    if (els.mpArcadeBest) els.mpArcadeBest.textContent = String(best);
+    if (els.mpReset) els.mpReset.disabled = doneCount === 0;
+
+    $$('.card', els.grid).forEach((card) => applyCardDone(card, ids.has(card.dataset.id)));
+  }
 
   /* ── 탭 ───────────────────────────────────────────────────────────── */
   function renderTabs() {
@@ -120,6 +196,7 @@
     renderTabs();
     renderFilterChips();
     renderGrid();
+    persistFilter();
 
     if (opts.focus !== false) focusActiveTab();
     if (opts.scroll !== false) scrollToMaterialsTop();
@@ -194,17 +271,23 @@
   }
 
   /* ── 카드 ─────────────────────────────────────────────────────────── */
-  function cardHtml(m) {
+  function cardHtml(m, doneIds) {
     const cat = catMap.get(m.category);
     const isNew = m.date === newestDate;
+    const done = Boolean(doneIds && doneIds.has(m.id));
     const extras = (m.extras || []).map((x) => (
       `<a class="extra-link" href="${esc(x.pdf)}" target="_blank" rel="noopener">${esc(x.label)}</a>`
     )).join('');
     return `
-    <article class="card" id="item-${esc(m.id)}" data-cat="${esc(m.category)}" data-id="${esc(m.id)}">
+    <article class="card${done ? ' is-done' : ''}" id="item-${esc(m.id)}" data-cat="${esc(m.category)}" data-id="${esc(m.id)}">
       <div class="card-thumb">
         <button class="thumb-btn" type="button" data-preview="${esc(m.id)}" aria-label="${esc(m.title)} 미리보기 크게 보기">
           <img src="${esc(m.thumb)}" alt="${esc(m.title)} 학습지 표지 미리보기" width="600" height="800" loading="lazy" decoding="async">
+        </button>
+        <span class="done-stamp" data-done-stamp${done ? '' : ' hidden'}>✅ 완료</span>
+        <button class="done-toggle" type="button" data-done-toggle="${esc(m.id)}" aria-pressed="${done}" aria-label="${esc(m.title)} ${done ? '완료 해제' : '완료로 표시'}" title="${done ? '완료 해제' : '완료로 표시'}">
+          <span class="done-toggle-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.6 4.6L19 7.4"/></svg></span>
+          <span class="done-toggle-text">완료</span>
         </button>
       </div>
       <div class="card-body">
@@ -281,7 +364,8 @@
 
     els.empty.hidden = true;
     els.grid.hidden = false;
-    els.grid.innerHTML = list.map(cardHtml).join('');
+    const doneIds = doneSet();
+    els.grid.innerHTML = list.map((m) => cardHtml(m, doneIds)).join('');
 
     // 광고 슬롯 2(목록 사이)가 주석 해제되어 있으면 6번째 카드 뒤에 넣는다
     if (adMid && list.length > 4) {
@@ -308,6 +392,7 @@
     els.searchClear.hidden = true;
     renderFilterChips();
     renderGrid();
+    persistFilter();
     if (opts.focusSearch) els.search.focus();
   }
 
@@ -483,6 +568,7 @@
       state[kind] = value;
       renderFilterChips();
       renderGrid();
+      persistFilter();
       const escVal = window.CSS && CSS.escape ? CSS.escape(value) : value;
       const fresh = els.filters.querySelector(`.chip[data-filter="${kind}"][data-value="${escVal}"]`);
       if (fresh) fresh.focus({ preventScroll: true });
@@ -515,6 +601,7 @@
     els.sort.addEventListener('change', () => {
       state.sort = els.sort.value;
       renderGrid();
+      persistFilter();
     });
 
     els.resetFilters.addEventListener('click', () => resetFilters());
@@ -527,11 +614,43 @@
     });
 
     els.grid.addEventListener('click', (e) => {
+      // 카드의 작은 체크 버튼 → 완료 표시 켜기/끄기 (종이 PDF로 푼 경우에도 직접 체크)
+      const doneBtn = e.target.closest('[data-done-toggle]');
+      if (doneBtn) {
+        e.preventDefault();
+        const id = doneBtn.dataset.doneToggle;
+        if (progress()) progress().toggleDone(id);
+        refreshProgressUI();
+        const escId = window.CSS && CSS.escape ? CSS.escape(id) : id;
+        const fresh = els.grid.querySelector(`[data-done-toggle="${escId}"]`);
+        if (fresh) fresh.focus({ preventScroll: true });
+        return;
+      }
       const btn = e.target.closest('[data-preview]');
       if (btn) openPreview(btn.dataset.preview, 0);
     });
 
+    // 기록 초기화 (확인 대화상자에서 '확인'을 눌렀을 때만 지운다)
+    if (els.mpReset) {
+      els.mpReset.addEventListener('click', () => {
+        const count = doneSet().size;
+        if (!count) return;
+        const ok = window.confirm(`완료한 학습지 ${count}장의 기록과 모은 별을 모두 지울까요?\n지운 뒤에는 되돌릴 수 없어요.\n(미니게임 최고 점수는 그대로 남아요.)`);
+        if (!ok) return;
+        if (progress()) progress().clearDone();
+        refreshProgressUI();
+      });
+    }
+
     els.retry.addEventListener('click', () => window.location.reload());
+
+    // 바로 풀기 페이지에 다녀와 뒤로 가기(bfcache)·다른 탭에서 바뀐 기록도 다시 읽어 표시
+    window.addEventListener('pageshow', (e) => { if (e.persisted && data) refreshProgressUI(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && data) refreshProgressUI(); });
+    window.addEventListener('storage', (e) => {
+      if (!data) return;
+      if (!e.key || e.key === 'momstudy-done-v1' || e.key === 'arcade-star-best-v1') refreshProgressUI();
+    });
 
     // 맨 위로 버튼
     let ticking = false;
@@ -613,13 +732,20 @@
 
       if (els.statTotal) els.statTotal.textContent = String(data.materials.length);
       if (els.statTabs) {
-        const usedCats = new Set(data.materials.map((m) => m.category));
-        els.statTabs.textContent = String(usedCats.size);
+        // 준비 중인 새 분류(upcoming)를 뺀, 실제로 안내하는 분류 수
+        const listedCats = (data.categories || []).filter((c) => !c.upcoming);
+        els.statTabs.textContent = String(listedCats.length);
+        const statItem = els.statTabs.closest('li');
+        if (statItem && listedCats.length) {
+          statItem.setAttribute('aria-label', `${listedCats.length}개 분류: ${listedCats.map((c) => c.label).join(', ')}`);
+        }
       }
 
+      restoreFilter();
       renderTabs();
       renderFilterChips();
       renderGrid();
+      refreshProgressUI();
       injectItemList();
       bindEvents();
       applyHash();

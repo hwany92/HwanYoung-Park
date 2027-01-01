@@ -182,6 +182,41 @@
     return [];
   }
 
+  /* ── 내 공부 기록 (메인 사이트와 공유하는 localStorage · js/progress.js) ── */
+  const PROGRESS = window.MomStudy || null;
+
+  function sheetIsDone() {
+    return Boolean(PROGRESS && PROGRESS.isDone(DATA.id));
+  }
+
+  // 별을 다 모으면 메인 사이트의 완료 목록(momstudy-done-v1)에 이 학습지 id를 남긴다.
+  // '다시 풀기'로 문제를 비워도 완료 도장은 그대로 유지된다.
+  function markSheetDone() {
+    if (PROGRESS && PROGRESS.markDone(DATA.id)) updateDoneNote();
+  }
+
+  // 완료한 학습지에 다시 들어오면 작게 안내를 보여 준다 (풀기 시작하면 숨김)
+  function ensureDoneNote() {
+    if (document.getElementById('done-note')) return;
+    const anchor = document.getElementById('play-sections');
+    if (!anchor || !anchor.parentNode) return;
+    const note = document.createElement('p');
+    note.className = 'done-note';
+    note.id = 'done-note';
+    note.hidden = true;
+    note.innerHTML = '<span class="done-note-in"><span class="done-note-ico" aria-hidden="true">✅</span> 이미 완료한 학습지예요 · 다시 풀어볼까요?</span>';
+    anchor.parentNode.insertBefore(note, anchor);
+  }
+
+  function updateDoneNote() {
+    const note = document.getElementById('done-note');
+    if (!note) return;
+    // 완료한 학습지를 다시 열었을 때(새로 시작 또는 다 푼 상태) 보여 주고,
+    // 다시 푸는 중에는 방해되지 않게 숨긴다.
+    const reSolving = state.solved.length > 0 && state.solved.length < TOTAL;
+    note.hidden = !(sheetIsDone() && !reSolving);
+  }
+
   /* ── 시계 SVG ───────────────────────────────────────────────────────── */
   function clockSvg(hour, minute, label) {
     const cx = 100;
@@ -746,6 +781,7 @@
     if (!q) return;
     state.solved.push(qid);
     saveState();
+    updateDoneNote();
 
     const card = document.getElementById(`q-${qid}`);
     if (card) {
@@ -764,6 +800,7 @@
 
     if (state.solved.length >= TOTAL && !state.completed) {
       state.completed = true;
+      markSheetDone();
       showCelebration({ confetti: true, scroll: true });
     }
   }
@@ -1387,12 +1424,14 @@
 
     if (TOTAL > 0 && state.solved.length >= TOTAL) {
       state.completed = true;
+      markSheetDone();
       showCelebration({ confetti: false, scroll: false });
     } else {
       state.completed = false;
       hideCelebration();
       lockFinale(true);
     }
+    updateDoneNote();
   }
 
   /* ── 다시 풀기 (두 번 눌러야 실행) ──────────────────────────────────── */
@@ -1500,6 +1539,7 @@
   /* ── 시작 ───────────────────────────────────────────────────────────── */
   function init() {
     state.solved = loadState();
+    ensureDoneNote();
     renderFinaleVideos();
     bindStaticEvents();
     render();

@@ -39,14 +39,14 @@
     error: $('#error-state'),
     retry: $('#retry-btn'),
     gradeFilters: $('#grade-filters'),
-    subjectFilters: $('#subject-filters'),
     search: $('#search-input'),
     searchClear: $('#search-clear'),
     sort: $('#sort-select'),
     resultCount: $('#result-count'),
     resetFilters: $('#reset-filters'),
-    statTotal: $('#stat-total'),
-    statTabs: $('#stat-tabs'),
+    filterToggle: $('#filter-toggle'),
+    filterToggleLabel: $('#filter-toggle-label'),
+    filterPanel: $('#filter-panel'),
     toTop: $('#to-top'),
     dialog: $('#preview-dialog'),
     pvStage: $('#pv-stage'),
@@ -99,23 +99,23 @@
   const progress = () => window.MomStudy || null;
   const doneSet = () => new Set(progress() ? progress().getDone() : []);
 
-  // 마지막으로 고른 필터(탭·학년·과목·정렬)를 저장한다
+  // 마지막으로 고른 필터(탭·학년·정렬)를 저장한다 (키 형식 호환을 위해 subject는 항상 'all')
   function persistFilter() {
     if (!progress()) return;
-    progress().saveFilter({ tab: state.tab, grade: state.grade, subject: state.subject, sort: state.sort });
+    progress().saveFilter({ tab: state.tab, grade: state.grade, subject: 'all', sort: state.sort });
   }
 
   // 저장해 둔 필터를 되살린다. 데이터에 없는 값은 안전하게 무시한다
+  // (과목 칩은 탭과 겹쳐서 없앴으므로 예전에 저장된 subject 값은 적용하지 않는다)
   function restoreFilter() {
     if (!progress()) return;
     const saved = progress().getFilter();
     if (!saved) return;
     const tabIds = ['all', ...(data.categories || []).map((c) => c.id)];
     const gradeIds = ['all', ...(data.grades || []).map((g) => g.id)];
-    const subjectIds = ['all', ...(data.subjects || []).map((s) => s.id)];
     if (saved.tab && tabIds.includes(saved.tab)) state.tab = saved.tab;
     if (saved.grade && gradeIds.includes(saved.grade)) state.grade = saved.grade;
-    if (saved.subject && subjectIds.includes(saved.subject)) state.subject = saved.subject;
+    state.subject = 'all';
     if (saved.sort && ['newest', 'oldest', 'title'].includes(saved.sort)) {
       state.sort = saved.sort;
       if (els.sort) els.sort.value = state.sort;
@@ -160,6 +160,34 @@
     if (els.mpReset) els.mpReset.disabled = doneCount === 0;
 
     $$('.card', els.grid).forEach((card) => applyCardDone(card, ids.has(card.dataset.id)));
+  }
+
+  /* ── 필터 패널 접기/펼치기 (기본 닫힘) ─────────────────────────────── */
+  function setFilterPanel(open) {
+    if (!els.filterPanel || !els.filterToggle) return;
+    els.filterToggle.setAttribute('aria-expanded', String(open));
+    els.filterPanel.classList.toggle('is-open', open);
+    els.filterPanel.setAttribute('aria-hidden', String(!open));
+    if ('inert' in els.filterPanel) els.filterPanel.inert = !open;
+    else els.filterPanel.toggleAttribute('inert', !open);
+  }
+
+  // 탭과 겹치는 과목 칩은 없앴으므로, 접힌 상태에서도 적용 중인 필터가 있으면 버튼에 표시한다
+  function activeFilterCount() {
+    let n = 0;
+    if (state.grade !== 'all') n += 1;
+    if (state.subject !== 'all') n += 1;
+    if (state.query.trim()) n += 1;
+    return n;
+  }
+
+  function updateFilterToggle() {
+    if (!els.filterToggle) return;
+    const n = activeFilterCount();
+    if (els.filterToggleLabel) {
+      els.filterToggleLabel.textContent = n > 0 ? `필터 (${n})` : '필터 · 검색';
+    }
+    els.filterToggle.classList.toggle('is-active', n > 0);
   }
 
   /* ── 탭 ───────────────────────────────────────────────────────────── */
@@ -225,8 +253,6 @@
   function renderFilterChips() {
     els.gradeFilters.innerHTML = [{ id: 'all', label: '전체' }, ...data.grades]
       .map((g) => chipHtml('grade', g.id, g.label)).join('');
-    els.subjectFilters.innerHTML = [{ id: 'all', label: '전체' }, ...data.subjects]
-      .map((s) => chipHtml('subject', s.id, s.label)).join('');
   }
 
   /* ── 필터링 · 정렬 ────────────────────────────────────────────────── */
@@ -323,6 +349,7 @@
   }
 
   function renderGrid() {
+    updateFilterToggle();
     const tabTotal = countForTab(state.tab);
     const cat = catMap.get(state.tab);
     const narrowed = Boolean(state.query.trim()) || state.grade !== 'all' || state.subject !== 'all';
@@ -564,7 +591,7 @@
       if (!btn) return;
       const kind = btn.dataset.filter;
       const value = btn.dataset.value;
-      if (kind !== 'grade' && kind !== 'subject') return;
+      if (kind !== 'grade') return;
       state[kind] = value;
       renderFilterChips();
       renderGrid();
@@ -605,6 +632,22 @@
     });
 
     els.resetFilters.addEventListener('click', () => resetFilters());
+
+    // [필터 · 검색] 토글 — 기본 닫힘, 누르면 부드럽게 펼쳐진다
+    if (els.filterToggle) {
+      els.filterToggle.addEventListener('click', () => {
+        const open = els.filterToggle.getAttribute('aria-expanded') !== 'true';
+        setFilterPanel(open);
+      });
+    }
+    if (els.filterPanel) {
+      els.filterPanel.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && els.filterToggle.getAttribute('aria-expanded') === 'true') {
+          setFilterPanel(false);
+          els.filterToggle.focus({ preventScroll: true });
+        }
+      });
+    }
 
     els.empty.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-action]');
@@ -730,18 +773,8 @@
       data.materials.forEach((m, i) => orderMap.set(m.id, i));
       newestDate = data.materials.reduce((acc, m) => (m.date > acc ? m.date : acc), '');
 
-      if (els.statTotal) els.statTotal.textContent = String(data.materials.length);
-      if (els.statTabs) {
-        // 준비 중인 새 분류(upcoming)를 뺀, 실제로 안내하는 분류 수
-        const listedCats = (data.categories || []).filter((c) => !c.upcoming);
-        els.statTabs.textContent = String(listedCats.length);
-        const statItem = els.statTabs.closest('li');
-        if (statItem && listedCats.length) {
-          statItem.setAttribute('aria-label', `${listedCats.length}개 분류: ${listedCats.map((c) => c.label).join(', ')}`);
-        }
-      }
-
       restoreFilter();
+      setFilterPanel(false);
       renderTabs();
       renderFilterChips();
       renderGrid();

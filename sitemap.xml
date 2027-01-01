@@ -5,12 +5,22 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://hwany92.github.io/HwanYoung-Park/</loc>
-    <lastmod>2026-12-31</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <image:image>
       <image:loc>https://hwany92.github.io/HwanYoung-Park/assets/og-image.jpg</image:loc>
       <image:title>오늘의 한 장 학습자료실</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://hwany92.github.io/HwanYoung-Park/play/today-10.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://hwany92.github.io/HwanYoung-Park/assets/previews/today-10-p1.webp</image:loc>
+      <image:title>오늘의 한 장 10편 — 아기 토끼의 새해 떡국 잔치 &amp; 복주머니·떡국 떡 수학</image:title>
     </image:image>
   </url>
   <url>

@@ -1034,6 +1034,47 @@ input { font: inherit; }
   .boat-group .ico-boat { width: 22px; height: 22px; }
 }
 
+/* ── 10편: 떡국 떡 · 복주머니 그림 ──────────────────────────────────────── */
+.ico-tteok { width: 36px; height: 36px; flex: none; }
+.ico-tteok.is-gone { opacity: .85; }
+.tteok-row { max-width: 400px; gap: 2px; }
+.tteok-slot {
+  width: 30px; height: 21px; margin: 7px 2px; flex: none;
+  border-radius: 50%;
+  border: 2px dashed #D3BE9C; background: #fff;
+}
+.ico-pouch { width: 34px; height: 34px; flex: none; }
+.pouch-row { max-width: 400px; gap: 4px; }
+.pouch-slot {
+  width: 26px; height: 30px; margin: 3px 2px; flex: none;
+  border-radius: 12px 12px 14px 14px / 9px 9px 16px 16px;
+  border: 2px dashed #D3BE9C; background: #fff;
+}
+.pouch-slot.is-question {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 38px; margin: 0 1px;
+  border-color: #C9B48F; color: #B5A48A;
+  font-size: 19px; font-weight: 900;
+}
+.pouch-groups { display: flex; justify-content: center; align-items: flex-end; flex-wrap: wrap; gap: 10px; width: 100%; }
+.pouch-group {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 10px 10px 7px; border-radius: 16px;
+  background: #FFF9EF; border: 1.5px solid #EBD8B8;
+}
+.pouch-group .item-row { max-width: 152px; gap: 3px; }
+.pouch-group .ico-pouch { width: 28px; height: 28px; }
+@media (max-width: 560px) {
+  .ico-tteok { width: 28px; height: 28px; }
+  .tteok-row { max-width: 300px; gap: 1px; }
+  .tteok-slot { width: 24px; height: 17px; margin: 5px 1px; }
+  .ico-pouch { width: 26px; height: 26px; }
+  .pouch-row { max-width: 300px; gap: 3px; }
+  .pouch-group { padding: 8px 7px 6px; }
+  .pouch-group .item-row { max-width: 122px; gap: 2px; }
+  .pouch-group .ico-pouch { width: 22px; height: 22px; }
+}
+
 /* ── 한자 바로 풀기 (hanja-7-2) — 한자 카드 + 터치 짝맞추기 ─────────────── */
 .visual.hanja-visual {
   flex-direction: column; gap: 4px;

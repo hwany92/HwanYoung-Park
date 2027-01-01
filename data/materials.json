@@ -8,7 +8,7 @@
     "email": "welcome-park@naver.com",
     "tagline": "예비초·초1을 위한 무료 학습지 PDF, 매일 아침 한 장",
     "description": "예비초·초1 학부모를 위한 무료 학습지 PDF 자료실. 하루 10~15분 분량의 한글·수학 학습지 '오늘의 한 장', 대한검정회 한자 급수별 문제집, EBS 「역사가 술술」 한국사 활동지를 A4 PDF로 무료로 받아가세요.",
-    "updated": "2026-12-31"
+    "updated": "2027-01-01"
   },
   "categories": [
     {
@@ -84,6 +84,41 @@
     }
   ],
   "materials": [
+    {
+      "id": "today-10",
+      "category": "today",
+      "stage": "10편",
+      "title": "아기 토끼의 새해 떡국 잔치",
+      "subtitle": "짧은 글 읽기·낱말-그림 선잇기 + 복주머니·떡국 떡 수학 · A4 3쪽",
+      "grade": "예비초·초1",
+      "grades": [
+        "pre",
+        "g1"
+      ],
+      "subjects": [
+        "korean",
+        "math"
+      ],
+      "date": "2027-01-01",
+      "tags": [
+        "새해",
+        "떡국",
+        "한글 읽기",
+        "받침",
+        "수학",
+        "10 만들기",
+        "규칙 찾기",
+        "칭찬 스티커"
+      ],
+      "thumb": "assets/thumbs/today-10.webp",
+      "pdf": "assets/pdf/today-10.pdf",
+      "play": "play/today-10.html",
+      "previews": [
+        "assets/previews/today-10-p1.webp",
+        "assets/previews/today-10-p2.webp",
+        "assets/previews/today-10-p3.webp"
+      ]
+    },
     {
       "id": "hanja-6-1",
       "category": "hanja",

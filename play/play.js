@@ -122,6 +122,41 @@
     </svg>`;
   }
 
+  /* 떡국 떡 — 하얀 타원 조각 (gone = 먹은 떡, 점선 + ×) */
+  function tteokSvg(gone = false) {
+    if (gone) {
+      return `<svg class="ico-tteok is-gone" viewBox="0 0 48 48" aria-hidden="true">
+        <ellipse cx="24" cy="24.5" rx="17" ry="11.5" fill="#FBF8F2" stroke="#C9BCA6" stroke-width="1.8" stroke-dasharray="4 3.4"/>
+        <path d="M18.5 20.5 29.5 28.5M29.5 20.5 18.5 28.5" fill="none" stroke="#D8A79C" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>`;
+    }
+    return `<svg class="ico-tteok" viewBox="0 0 48 48" aria-hidden="true">
+      <ellipse cx="24" cy="27.5" rx="17" ry="11.5" fill="#E9D8BC"/>
+      <ellipse cx="24" cy="24.5" rx="17" ry="11.5" fill="#FFFFFF" stroke="#CDB58C" stroke-width="1.8"/>
+      <path d="M14.5 22.5c3-4.2 9.6-6 15.4-4" fill="none" stroke="#F1E0C2" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  /* 복주머니 — tone: red(빨강) / blue(파랑) / yellow(노랑) */
+  const POUCH_TONES = {
+    red: ['#E0685B', '#B23C31', '#FFE3DC'],
+    blue: ['#74A9DC', '#3E73A8', '#E2F0FC'],
+    yellow: ['#F3C64B', '#C4921D', '#FFF3CC'],
+  };
+  function pouchSvg(tone = 'red') {
+    const t = POUCH_TONES[tone] || POUCH_TONES.red;
+    return `<svg class="ico-pouch" viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M17.3 15.6h13.4c1.8 4 8 6.4 8 15.3 0 8.1-5.2 10.5-14.7 10.5S9.3 39 9.3 30.9c0-8.9 6.2-11.3 8-15.3z" fill="${t[0]}" stroke="${t[1]}" stroke-width="1.8" stroke-linejoin="round"/>
+      <ellipse cx="24" cy="24.6" rx="6.6" ry="5.2" fill="${t[2]}" opacity=".55"/>
+      <circle cx="24" cy="30.6" r="3.7" fill="#FFEBC0" stroke="#E0A32C" stroke-width="1.3"/>
+      <circle cx="24" cy="30.6" r="1.4" fill="#E0A32C"/>
+      <rect x="17" y="12.2" width="14" height="4.4" rx="2.2" fill="#E0A32C" stroke="#B27F1E" stroke-width="1"/>
+      <ellipse cx="17.6" cy="10" rx="3.4" ry="2.1" fill="#E0A32C" stroke="#B27F1E" stroke-width="1"/>
+      <ellipse cx="30.4" cy="10" rx="3.4" ry="2.1" fill="#E0A32C" stroke="#B27F1E" stroke-width="1"/>
+      <circle cx="24" cy="10.6" r="1.8" fill="#F3C64B" stroke="#B27F1E" stroke-width="1"/>
+    </svg>`;
+  }
+
   const CHEVRON_SVG = '<svg class="video-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 
   /* ── 데이터 조회 · 저장 ─────────────────────────────────────────────── */
@@ -347,6 +382,52 @@
       return `<div class="visual">
         <div class="item-row boat-row" role="img" aria-label="해맞이 배 돛 색 순서 ${tones.map((t) => names[t] || t).join(', ')} 다음은 물음표">
           ${icons}<span class="boat-slot is-question" aria-hidden="true">?</span>
+        </div>
+      </div>`;
+    }
+    if (v.type === 'tteokTen') {
+      const filled = v.filled || 0;
+      const total = v.total || 10;
+      const slots = Array.from({ length: Math.max(total - filled, 0) }, () => '<span class="tteok-slot" aria-hidden="true"></span>').join('');
+      const icons = Array.from({ length: filled }, () => tteokSvg(false)).join('');
+      return `<div class="visual">
+        <div class="item-row tteok-row" role="img" aria-label="떡국 떡 ${filled}개와 빈자리 ${total - filled}개">${icons}${slots}</div>
+      </div>`;
+    }
+    if (v.type === 'tteokTake') {
+      const total = v.total || 0;
+      const gone = v.gone || 0;
+      const icons = Array.from({ length: total }, (_, i) => tteokSvg(i >= total - gone)).join('');
+      return `<div class="visual">
+        <div class="item-row tteok-row" role="img" aria-label="떡 ${total}개 중 ${gone}개를 먹음">${icons}</div>
+      </div>`;
+    }
+    if (v.type === 'pouchAdd') {
+      return `<div class="visual">
+        <div class="add-scene" role="img" aria-label="복주머니 ${v.a}개 더하기 ${v.b}개">
+          <div class="item-row">${Array.from({ length: v.a || 0 }, () => pouchSvg('red')).join('')}</div>
+          <span class="plus-sign" aria-hidden="true">+</span>
+          <div class="item-row">${Array.from({ length: v.b || 0 }, () => pouchSvg('red')).join('')}</div>
+        </div>
+      </div>`;
+    }
+    if (v.type === 'pouchGroups') {
+      const labels = v.labels || [];
+      const cols = (v.counts || []).map((n, i) => `<div class="pouch-group" role="img" aria-label="${(labels[i] || (i + 1))}번 무리 복주머니 ${n}개">
+          <div class="item-row">${Array.from({ length: n }, () => pouchSvg('red')).join('')}</div>
+          <span class="basket-label" aria-hidden="true">${esc(labels[i] || '')}</span>
+        </div>`).join('');
+      return `<div class="visual">
+        <div class="pouch-groups">${cols}</div>
+      </div>`;
+    }
+    if (v.type === 'pouchPattern') {
+      const tones = v.tones || [];
+      const names = { red: '빨강', blue: '파랑', yellow: '노랑' };
+      const icons = tones.map((t) => pouchSvg(t)).join('');
+      return `<div class="visual">
+        <div class="item-row pouch-row" role="img" aria-label="복주머니 색 순서 ${tones.map((t) => names[t] || t).join(', ')} 다음은 물음표">
+          ${icons}<span class="pouch-slot is-question" aria-hidden="true">?</span>
         </div>
       </div>`;
     }

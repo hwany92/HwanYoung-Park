@@ -116,6 +116,7 @@
         "규칙 찾기",
         "칭찬 스티커"
       ],
+      "cover": "assets/covers/today-10.webp",
       "thumb": "assets/thumbs/today-10.webp",
       "pdf": "assets/pdf/today-10.pdf",
       "play": "play/today-10.html",
@@ -149,6 +150,7 @@
         "따라 쓰기",
         "퀘스트"
       ],
+      "cover": "assets/covers/hanja-6-2.webp",
       "thumb": "assets/thumbs/hanja-6-2.webp",
       "pdf": "assets/pdf/hanja-6-2.pdf",
       "play": "play/hanja-6-2.html",
@@ -182,6 +184,7 @@
         "따라 쓰기",
         "퀘스트"
       ],
+      "cover": "assets/covers/hanja-6-1.webp",
       "thumb": "assets/thumbs/hanja-6-1.webp",
       "pdf": "assets/pdf/hanja-6-1.pdf",
       "play": "play/hanja-6-1.html",
@@ -217,6 +220,7 @@
         "규칙 찾기",
         "칭찬 스티커"
       ],
+      "cover": "assets/covers/today-09.webp",
       "thumb": "assets/thumbs/today-09.webp",
       "pdf": "assets/pdf/today-09.pdf",
       "play": "play/today-09.html",
@@ -224,34 +228,6 @@
         "assets/previews/today-09-p1.webp",
         "assets/previews/today-09-p2.webp",
         "assets/previews/today-09-p3.webp"
-      ]
-    },
-    {
-      "id": "calendar-2027-01",
-      "category": "today",
-      "stage": "부록",
-      "title": "2027년 1월 새해 달력",
-      "subtitle": "날짜 읽고 스티커 붙이는 스티커 달력 · A4 1쪽",
-      "grade": "예비초·초1",
-      "grades": [
-        "pre",
-        "g1"
-      ],
-      "subjects": [
-        "math"
-      ],
-      "date": "2026-12-29",
-      "tags": [
-        "새해 달력",
-        "스티커 달력",
-        "날짜 익히기",
-        "요일",
-        "칭찬 스티커"
-      ],
-      "thumb": "assets/thumbs/calendar-2027-01.webp",
-      "pdf": "assets/pdf/calendar-2027-01.pdf",
-      "previews": [
-        "assets/previews/calendar-2027-01-p1.webp"
       ]
     },
     {
@@ -278,6 +254,7 @@
         "따라 쓰기",
         "퀘스트"
       ],
+      "cover": "assets/covers/hanja-7-2.webp",
       "thumb": "assets/thumbs/hanja-7-2.webp",
       "pdf": "assets/pdf/hanja-7-2.pdf",
       "play": "play/hanja-7-2.html",
@@ -312,6 +289,7 @@
         "규칙 찾기",
         "칭찬 스티커"
       ],
+      "cover": "assets/covers/today-08.webp",
       "thumb": "assets/thumbs/today-08.webp",
       "pdf": "assets/pdf/today-08.pdf",
       "play": "play/today-08.html",
@@ -345,6 +323,7 @@
         "개수 비교",
         "칭찬 스티커"
       ],
+      "cover": "assets/covers/today-07.webp",
       "thumb": "assets/thumbs/today-07.webp",
       "pdf": "assets/pdf/today-07.pdf",
       "play": "play/today-07.html",
@@ -378,6 +357,7 @@
         "시계 읽기",
         "칭찬 스티커"
       ],
+      "cover": "assets/covers/today-06.webp",
       "thumb": "assets/thumbs/today-06.webp",
       "pdf": "assets/pdf/today-06.pdf",
       "play": "play/today-06.html",
@@ -411,6 +391,7 @@
         "10 만들기",
         "길이 비교"
       ],
+      "cover": "assets/covers/today-05.webp",
       "thumb": "assets/thumbs/today-05.webp",
       "pdf": "assets/pdf/today-05.pdf",
       "previews": [
@@ -443,6 +424,7 @@
         "덧셈 뺄셈",
         "개수 비교"
       ],
+      "cover": "assets/covers/today-04.webp",
       "thumb": "assets/thumbs/today-04.webp",
       "pdf": "assets/pdf/today-04.pdf",
       "previews": [
@@ -474,6 +456,7 @@
         "10 만들기",
         "규칙 찾기"
       ],
+      "cover": "assets/covers/today-03.webp",
       "thumb": "assets/thumbs/today-03.webp",
       "pdf": "assets/pdf/today-03.pdf",
       "previews": [
@@ -509,6 +492,7 @@
         "연표",
         "유물 사진"
       ],
+      "cover": "assets/covers/ebs-1.webp",
       "thumb": "assets/thumbs/ebs-1.webp",
       "pdf": "assets/pdf/ebs-history-01.pdf",
       "extras": [
@@ -551,6 +535,7 @@
         "벽 부착",
         "EBS 역사가 술술"
       ],
+      "cover": "assets/covers/ebs-poster.webp",
       "thumb": "assets/thumbs/ebs-poster.webp",
       "pdf": "assets/pdf/ebs-history-timeline-poster.pdf",
       "credit": "유물 사진은 Wikimedia Commons(CC0 · CC BY-SA · 공공누리 제1유형) 자료이며, 사진별 출처와 라이선스는 활동지 PDF 3쪽에 적어 두었습니다.",
@@ -581,6 +566,7 @@
         "따라 쓰기",
         "퀘스트"
       ],
+      "cover": "assets/covers/hanja-7-1.webp",
       "thumb": "assets/thumbs/hanja-7-1.webp",
       "pdf": "assets/pdf/hanja-7-1.pdf",
       "previews": [
@@ -611,6 +597,7 @@
         "수학",
         "덧셈 뺄셈"
       ],
+      "cover": "assets/covers/today-02.webp",
       "thumb": "assets/thumbs/today-02.webp",
       "pdf": "assets/pdf/today-02.pdf",
       "previews": [
@@ -641,6 +628,7 @@
         "요일 한자",
         "퀘스트"
       ],
+      "cover": "assets/covers/hanja-8.webp",
       "thumb": "assets/thumbs/hanja-8.webp",
       "pdf": "assets/pdf/hanja-8.pdf",
       "extras": [
@@ -682,6 +670,7 @@
         "삽화 읽기",
         "칭찬 스티커"
       ],
+      "cover": "assets/covers/today-01.webp",
       "thumb": "assets/thumbs/today-01.webp",
       "pdf": "assets/pdf/today-01.pdf",
       "extras": [
@@ -722,6 +711,7 @@
         "따라 쓰기",
         "확인 문제"
       ],
+      "cover": "assets/covers/hanja-9.webp",
       "thumb": "assets/thumbs/hanja-9.webp",
       "pdf": "assets/pdf/hanja-9.pdf",
       "extras": [

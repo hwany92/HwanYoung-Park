@@ -304,11 +304,13 @@
     const extras = (m.extras || []).map((x) => (
       `<a class="extra-link" href="${esc(x.pdf)}" target="_blank" rel="noopener">${esc(x.label)}</a>`
     )).join('');
+    // 카드에 보이는 것은 심플 커버(cover, 600×760). 클릭하면 미리보기 창에서 실제 A4 학습지(previews)를 보여 준다.
+    const cover = m.cover || m.thumb;
     return `
     <article class="card${done ? ' is-done' : ''}" id="item-${esc(m.id)}" data-cat="${esc(m.category)}" data-id="${esc(m.id)}">
       <div class="card-thumb">
         <button class="thumb-btn" type="button" data-preview="${esc(m.id)}" aria-label="${esc(m.title)} 미리보기 크게 보기">
-          <img src="${esc(m.thumb)}" alt="${esc(m.title)} 학습지 표지 미리보기" width="600" height="800" loading="lazy" decoding="async">
+          <img src="${esc(cover)}" alt="${esc(m.title)} 커버" width="600" height="760" loading="lazy" decoding="async">
         </button>
         <span class="done-stamp" data-done-stamp${done ? '' : ' hidden'}>✅ 완료</span>
         <button class="done-toggle" type="button" data-done-toggle="${esc(m.id)}" aria-pressed="${done}" aria-label="${esc(m.title)} ${done ? '완료 해제' : '완료로 표시'}" title="${done ? '완료 해제' : '완료로 표시'}">
@@ -726,7 +728,7 @@
           position: i + 1,
           name: `${m.title} (${m.stage})`,
           url: `${base}#item-${m.id}`,
-          image: new URL(m.thumb, base).href,
+          image: new URL(m.cover || m.thumb, base).href,
         })),
       });
       document.head.appendChild(root);

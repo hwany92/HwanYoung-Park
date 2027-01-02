@@ -91,6 +91,27 @@
   ],
   "materials": [
     {
+      "id": "hanja-6-3",
+      "category": "hanja",
+      "stage": "6급 3편",
+      "title": "한자 6급 퀘스트 3편 · 70자 완주",
+      "subtitle": "대한검정회 6급 마지막 8자 己·心·名·姓·先·生·百·千 — 6급 70자 완성! · A4 3쪽",
+      "grade": "초1·초2",
+      "grades": ["g1", "g2"],
+      "subjects": ["hanja"],
+      "date": "2027-01-02",
+      "tags": ["대한검정회 한자 6급", "초등 한자 무료 프린트", "한자 6급 기출 퀴즈", "한자 6급", "한자 급수", "6급 70자 완성", "이름 한자", "숫자 한자", "퀘스트"],
+      "cover": "assets/covers/hanja-6-3.webp",
+      "thumb": "assets/thumbs/hanja-6-3.webp",
+      "pdf": "assets/pdf/hanja-6-3.pdf",
+      "play": "play/hanja-6-3.html",
+      "previews": [
+        "assets/previews/hanja-6-3-p1.webp",
+        "assets/previews/hanja-6-3-p2.webp",
+        "assets/previews/hanja-6-3-p3.webp"
+      ]
+    },
+    {
       "id": "math-01",
       "category": "math",
       "stage": "1편",

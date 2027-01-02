@@ -432,6 +432,44 @@ def cover_hanja(spec: dict, pal: dict) -> Image.Image:
     return img
 
 
+def cover_hanja8(spec: dict, pal: dict) -> Image.Image:
+    """한자 8자 완주편 — 정중앙 정렬 · 4×2 초대형 한자 + 볼드 헤드라인(한 단어 강조)."""
+    v = spec['variant']
+    V = variant_style(v, pal)
+    img = make_bg(v, pal)
+
+    label = spec['label']
+    assert_glyphs(label, Path(str(PRET).format('Bold')), '배지')
+    bfont = pf('Bold', 36)
+    b_ink = render_runs([(label, V['badge_fg'])], bfont, 36, tracking=-0.01, hscale=1.0)
+    bw = b_ink.width / S + 22 * 2
+    draw_badge(img, W / 2 - bw / 2, 56, label, V['badge_bg'], V['badge_fg'])
+
+    chars = spec['chars']
+    assert len(chars) == 8
+    assert_glyphs(chars, SERIF, '한자')
+    cols = 4
+    cell_w = 1232 / cols
+    cell_h, gap = 226, 18
+    grid_top = 152
+    row_cy = [grid_top + cell_h / 2, grid_top + cell_h + gap + cell_h / 2]
+    font = sf(224, 900)
+    for i, ch in enumerate(chars):
+        r, c = divmod(i, cols)
+        cx = 84 + cell_w * (c + 0.5)
+        cy = row_cy[r]
+        ink = render_runs([(ch, V['base'])], font, 224, tracking=0, hscale=1.0)
+        put_ink(img, ink, cx - ink.width / S / 2, cy - ink.height / S / 2)
+
+    line = spec['line']
+    f_line, s_line = fit_font('Black', line, 1180, 160)
+    li = render_runs(key_runs(line, V['base'], V['accent'], spec.get('key')), f_line, s_line)
+    put_ink_bottom(img, li, W / 2 - li.width / S / 2, 866)
+
+    draw_wordmark_center(img, V)
+    return img
+
+
 def cover_math(spec: dict, pal: dict) -> Image.Image:
     """수학(math) 커버 — 정중앙 정렬 · 볼드 헤드라인 + 한 단어 강조 + 10칸 점 줄."""
     v = spec['variant']
@@ -538,6 +576,8 @@ def illus_for(idr: str):
 
 # ── 커버 스펙 (표시 순서 = 최신순. variant A/B/C 를 번갈아 배치) ───────────────
 SPECS = [
+    dict(id='hanja-6-3', kind='hanja8', subject='hanja', variant='solid', label='한자 6급 · 3편',
+         chars='己心名姓先生百千', line='6급 70자 완성!', key='70자'),
     dict(id='math-01', kind='math', variant='solid', label='수학 · 1편',
          l1='10 만들기', k1='10', l2='보물지도 덧셈 놀이', k2='보물지도', filled=7,
          caption='예비초 · 초1 무료 학습지 · 하루 10분'),
@@ -620,6 +660,8 @@ def main():
             img = cover_today(sp, im, pal)
         elif k == 'hanja':
             img = cover_hanja(sp, pal)
+        elif k == 'hanja8':
+            img = cover_hanja8(sp, pal)
         elif k == 'ebs':
             img = cover_ebs(sp, pal)
         elif k == 'math':

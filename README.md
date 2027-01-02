@@ -21,6 +21,7 @@ sites/today-study/
 ├── data/materials.json     ★ 모든 자료 목록 (여기에 1항목 추가 = 사이트 자동 갱신)
 ├── play/                   패드·태블릿에서 앱 없이 바로 푸는 인터랙티브 학습지 + 미니게임
 │   ├── arcade.html         미니게임 '별똥별 팡팡! 아케이드' (30초 스피드 · 단독 실행 · 외부 라이브러리 0 · 닉네임·등급 배지·우리 기기 TOP 5 랭킹 localStorage 저장)
+│   ├── hanja-6-3.html      한자 6급 퀘스트 3편(70자 완주) 바로 풀기 (한자 6급 마지막 8자 己·心·名·姓·先·生·百·千 · 100% 원탭 선택형 · 문제 데이터 JSON 포함)
 │   ├── math-01.html       수학 퀘스트 1편 '10 만들기 & 보물지도 덧셈 놀이' 바로 풀기 (100% 원탭 선택형 · 문제 데이터 JSON 포함)
 │   ├── today-10.html       10편 '아기 토끼의 새해 떡국 잔치' 바로 풀기 (100% 원탭 선택형 · 문제 데이터 JSON 포함)
 │   ├── today-09.html       09편 '아기 수달의 새해 첫 해맞이' 바로 풀기 (100% 원탭 선택형 · 문제 데이터 JSON 포함)
@@ -42,7 +43,7 @@ sites/today-study/
 │   ├── banners/            진안홍삼 키즈 세트 카드·하단 배너 (광고 OFF 중 · 재개용으로 파일만 보관)
 │   ├── og-image.jpg        Open Graph 대표 이미지 (1200×630)
 │   ├── favicon.svg / favicon.png / apple-touch-icon.png
-├── tools/build_covers.py   카드 커버 19종 생성 스크립트 (몬스터디 v3 타이포: 자간 -2%·장평 98%·getbbox 정렬·한자 cmap 글리프 검증 · 수학 kind는 정중앙 정렬)
+├── tools/build_covers.py   카드 커버 20종 생성 스크립트 (몬스터디 v3 타이포: 자간 -2%·장평 98%·getbbox 정렬·한자 cmap 글리프 검증 · 수학 kind와 한자 8자 완주(hanja8) kind는 정중앙 정렬)
 ├── tools/build_icons.py    PWA 앱 아이콘 4종 생성 스크립트
 ├── tools/build_assets.py   1차 자산 일괄 변환 스크립트 (초기 11종 생성용 기록)
 ├── robots.txt              검색 로봇 허용 + sitemap 주소

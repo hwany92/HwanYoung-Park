@@ -6,7 +6,7 @@
    - 오프라인일 때만 캐시로 폴백한다(버전 쿼리 ?v= 는 ignoreSearch 로 매칭).
    - PDF는 용량이 커서 캐시하지 않는다.
    ========================================================================== */
-const CACHE = 'momstudy-shell-v4';
+const CACHE = 'momstudy-shell-v5';
 const SHELL = [
   './',
   './index.html',

@@ -258,9 +258,9 @@
       <circle cx="100" cy="100" r="85" fill="none" stroke="#EEEEEE" stroke-width="2"/>
       ${ticks}
       ${nums}
-      <line x1="100" y1="100" x2="${mx}" y2="${my}" stroke="#2563EB" stroke-width="6" stroke-linecap="round"/>
+      <line x1="100" y1="100" x2="${mx}" y2="${my}" stroke="#F26A0F" stroke-width="6" stroke-linecap="round"/>
       <line x1="100" y1="100" x2="${hx}" y2="${hy}" stroke="#222222" stroke-width="9" stroke-linecap="round"/>
-      <circle cx="100" cy="100" r="6.5" fill="#2563EB" stroke="#222222" stroke-width="2.5"/>
+      <circle cx="100" cy="100" r="6.5" fill="#F26A0F" stroke="#222222" stroke-width="2.5"/>
     </svg>`;
   }
 
@@ -562,7 +562,7 @@
     if (q.type === 'trace') {
       const swatches = [
         ['#222222', '검정 펜'],
-        ['#2563EB', '파랑 펜'],
+        ['#F26A0F', '주황 펜'],
         ['#767676', '회색 펜'],
       ].map(([color, label]) => {
         const active = state.pen.color === color && !state.pen.eraser;
@@ -582,8 +582,8 @@
           </div>
           <div class="trace-pad">
             <svg class="trace-guide" viewBox="0 0 1200 320" aria-hidden="true">
-              <text x="250" y="212" text-anchor="middle" font-size="146" fill="#E5E5E5">${wordText}</text>
-              <text x="870" y="212" text-anchor="middle" font-size="146" fill="none" stroke="#E5E5E5" stroke-width="2.5" stroke-dasharray="8 8">${wordText}</text>
+              <text x="250" y="212" text-anchor="middle" font-size="146" fill="#E7DFD3">${wordText}</text>
+              <text x="870" y="212" text-anchor="middle" font-size="146" fill="none" stroke="#E7DFD3" stroke-width="2.5" stroke-dasharray="8 8">${wordText}</text>
             </svg>
             <canvas class="trace-canvas" data-word="${wi}" width="1200" height="320" aria-label="${wordText} 따라 쓰기 칸"></canvas>
           </div>
@@ -1475,7 +1475,7 @@
   function launchConfetti() {
     if (reduced() || !confettiLayer) return;
     clearConfetti();
-    const colors = ['#2563EB', '#BFDBFE', '#DBEAFE', '#222222', '#FFFFFF'];
+    const colors = ['#F26A0F', '#FFD9B8', '#FFF1E3', '#1E2430', '#FFFFFF'];
     for (let i = 0; i < 72; i += 1) {
       const piece = document.createElement('i');
       piece.className = 'confetti';

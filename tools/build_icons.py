@@ -8,7 +8,7 @@
   · assets/icons/icon-512.png            (manifest 512 any)
   · assets/icons/icon-512-maskable.png   (manifest 512 maskable · 안전영역 80% 안에 심볼)
 
-디자인: 클린 블루 #2563EB 그라데이션 배경 + 흰색 책(모서리 접힘) + 별 심볼 (사이트 brand-mark와 같은 모티브)
+디자인: 오렌지 #F26A0F 그라데이션 배경 + 흰색 책(모서리 접힘) + 별 심볼 (사이트 brand-mark와 같은 모티브)
   · assets/apple-touch-icon.png · assets/favicon.png 도 같은 마스터에서 함께 만든다.
 """
 from __future__ import annotations
@@ -24,11 +24,11 @@ OUT = ROOT / 'assets' / 'icons'
 S = 2
 D = 512 * S          # 1024 마스터
 
-BRAND = (37, 99, 235)          # #2563EB
-BRAND_LIGHT = (59, 130, 246)   # #3B82F6
-BRAND_DARK = (29, 78, 216)     # #1D4ED8
-LAV = (191, 219, 254)          # #BFDBFE 옅은 블루(접힘·반짝이)
-LAV_SOFT = (219, 234, 254)     # #DBEAFE
+BRAND = (242, 106, 15)         # #F26A0F
+BRAND_LIGHT = (255, 154, 77)   # #FF9A4D
+BRAND_DARK = (194, 65, 12)     # #C2410C
+LAV = (255, 217, 184)          # #FFD9B8 옅은 오렌지(접힘·반짝이)
+LAV_SOFT = (255, 232, 210)     # #FFE8D2
 WHITE = (255, 255, 255)
 
 
@@ -58,7 +58,7 @@ def sparkle_points(cx, cy, r, waist=0.30):
 
 
 def background(size: int) -> Image.Image:
-    """클린 블루 대각 그라데이션 + 은은한 원형 하이라이트."""
+    """오렌지 대각 그라데이션 + 은은한 원형 하이라이트."""
     ys = np.linspace(0, 1, size)[:, None]
     xs = np.linspace(0, 1, size)[None, :]
     t = np.clip(xs * 0.45 + ys * 0.55, 0, 1)

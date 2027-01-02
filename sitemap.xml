@@ -5,12 +5,22 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://hwany92.github.io/HwanYoung-Park/</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <image:image>
       <image:loc>https://hwany92.github.io/HwanYoung-Park/assets/og-image.jpg</image:loc>
       <image:title>엄마표학습지</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://hwany92.github.io/HwanYoung-Park/play/math-01.html</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://hwany92.github.io/HwanYoung-Park/assets/previews/math-01-p1.webp</image:loc>
+      <image:title>수학 퀘스트 1편 — 10 만들기 &amp; 보물지도 덧셈 놀이</image:title>
     </image:image>
   </url>
   <url>

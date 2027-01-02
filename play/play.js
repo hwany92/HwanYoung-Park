@@ -487,6 +487,30 @@
         <span class="hanja-visual-char">${esc(v.char || '')}</span>${sub}
       </div>`;
     }
+    if (v.type === 'tenframe') {
+      const total = Number(v.total) || 10;
+      const filled = Math.max(0, Math.min(Number(v.filled) || 0, total));
+      const cells = Array.from({ length: total }, (_, i) => `<span class="tf-cell${i < filled ? ' is-on' : ''}"></span>`).join('');
+      return `<div class="visual">
+        <div class="tf-frame" role="img" aria-label="10칸 상자에 점 ${filled}개, 빈칸 ${total - filled}개">${cells}</div>
+      </div>`;
+    }
+    if (v.type === 'dotAdd') {
+      const box = (n, label) => {
+        if (n === null || n === undefined) {
+          return `<span class="dot-box is-unknown" aria-hidden="true">?</span>`;
+        }
+        return `<span class="dot-box" aria-hidden="true">${Array.from({ length: Number(n) || 0 }, () => '<span class="dot"></span>').join('')}</span>`;
+      };
+      const name = (n) => ((n === null || n === undefined) ? '모르는 수' : `점 ${n}개`);
+      return `<div class="visual">
+        <div class="dot-add" role="img" aria-label="${name(v.a)} 더하기 ${name(v.b)}">
+          ${box(v.a, '왼쪽')}
+          <span class="plus-sign" aria-hidden="true">+</span>
+          ${box(v.b, '오른쪽')}
+        </div>
+      </div>`;
+    }
     return '';
   }
 

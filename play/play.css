@@ -482,6 +482,32 @@ html.no-tts .tts-btn { display: none !important; }
 }
 .compare-row .item-row { justify-content: flex-start; }
 
+/* 10칸 상자 · 점 더하기 (수학 퀘스트 — 수학 1편 신규) */
+.tf-frame {
+  display: grid; grid-template-columns: repeat(5, 30px); grid-auto-rows: 30px; gap: 4px;
+  padding: 8px; border: 1.5px solid #E5E5E5; border-radius: 14px; background: #FFFFFF;
+}
+.tf-cell {
+  position: relative; border-radius: 7px; border: 1.5px solid #E5E5E5; background: #FFFFFF;
+}
+.tf-cell.is-on { background: #EFF6FF; border-color: #2563EB; }
+.tf-cell.is-on::after { content: ""; position: absolute; inset: 22%; border-radius: 50%; background: #2563EB; }
+@media (max-width: 420px) {
+  .tf-frame { grid-template-columns: repeat(5, 26px); grid-auto-rows: 26px; gap: 3px; padding: 7px; }
+}
+.dot-add { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.dot-box {
+  display: grid; grid-template-columns: repeat(5, 14px); gap: 5px; align-content: center; justify-content: center;
+  min-width: 88px; min-height: 46px; padding: 8px 9px;
+  border-radius: 12px; border: 1.5px solid #E5E5E5; background: #FFFFFF;
+}
+.dot { width: 14px; height: 14px; border-radius: 50%; background: #2563EB; }
+.dot-box.is-unknown {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 62px; border-style: dashed; border-color: #9CA3AF;
+  color: #767676; font-size: 24px; font-weight: 800; line-height: 1;
+}
+
 /* ── 선택 버튼 ───────────────────────────────────────────────────────────── */
 .choice-list { display: grid; gap: 10px; margin-top: 16px; }
 .choice {

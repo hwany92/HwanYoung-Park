@@ -298,6 +298,16 @@ def draw_wordmark(img: Image.Image, V: dict):
     put_ink_bottom(img, ink, W - 84 - ink.width / S, 918)
 
 
+def draw_wordmark_center(img: Image.Image, V: dict, bottom=918):
+    """수학(정중앙 정렬) 커버용 — 워드마크를 가로 정중앙에 놓는다."""
+    color = V['word']
+    text = '엄마표학습지'
+    assert_glyphs(text, Path(str(PRET).format('Bold')), '워드마크')
+    font = pf('Bold', 26)
+    ink = render_runs([(text, color)], font, 26, tracking=0.06, hscale=1.0)
+    put_ink_bottom(img, ink, W / 2 - ink.width / S / 2, bottom)
+
+
 def draw_timeline(img: Image.Image, x: float, cy: float, width: float, color, bg):
     """EBS 한국사용 타임라인 라인 아이콘 (가운데 노드 채움)."""
     d = ImageDraw.Draw(img)
@@ -422,6 +432,59 @@ def cover_hanja(spec: dict, pal: dict) -> Image.Image:
     return img
 
 
+def cover_math(spec: dict, pal: dict) -> Image.Image:
+    """수학(math) 커버 — 정중앙 정렬 · 볼드 헤드라인 + 한 단어 강조 + 10칸 점 줄."""
+    v = spec['variant']
+    V = variant_style(v, pal)
+    img = make_bg(v, pal)
+
+    # 상단 정중앙 작은 배지
+    label = spec['label']
+    assert_glyphs(label, Path(str(PRET).format('Bold')), '배지')
+    bfont = pf('Bold', 36)
+    b_ink = render_runs([(label, V['badge_fg'])], bfont, 36, tracking=-0.01, hscale=1.0)
+    bw = b_ink.width / S + 22 * 2
+    draw_badge(img, W / 2 - bw / 2, 58, label, V['badge_bg'], V['badge_fg'])
+
+    # 헤드라인 2줄 (정중앙 · 한 단어 반전 컬러)
+    l1, l2 = spec['l1'], spec['l2']
+    f1, s1 = fit_font('Black', l1, 1180, 252)
+    f2, s2 = fit_font('ExtraBold', l2, 1180, 148)
+    i1 = render_runs(key_runs(l1, V['base'], V['accent'], spec.get('k1')), f1, s1)
+    i2 = render_runs(key_runs(l2, V['base'], V['accent'], spec.get('k2')), f2, s2)
+
+    y = 196.0
+    put_ink(img, i1, W / 2 - i1.width / S / 2, y)
+    y += i1.height / S + 40.0
+    put_ink(img, i2, W / 2 - i2.width / S / 2, y)
+    y += i2.height / S
+
+    # 10칸 점 줄 — 7개는 채우고 3개는 비어 ‘10 만들기’를 그림으로
+    filled = spec.get('filled', 7)
+    total = 10
+    r, gap = 22.0, 18.0
+    row_w = total * 2 * r + (total - 1) * gap
+    cy = y + 68.0
+    d = ImageDraw.Draw(img)
+    x0 = W / 2 - row_w / 2 + r
+    for i in range(total):
+        cx = x0 + i * (2 * r + gap)
+        if i < filled:
+            d.ellipse(bx((cx - r, cy - r, cx + r, cy + r)), fill=pal['light'])
+        else:
+            d.ellipse(bx((cx - r, cy - r, cx + r, cy + r)), outline=pal['light'], width=sc(4))
+
+    cap = spec.get('caption')
+    if cap:
+        assert_glyphs(cap, Path(str(PRET).format('SemiBold')), '캡션')
+        cf = pf('SemiBold', 32)
+        ci = render_runs([(cap, V['muted'])], cf, 32, tracking=-0.01, hscale=1.0)
+        put_ink_bottom(img, ci, W / 2 - ci.width / S / 2, cy + 118.0)
+
+    draw_wordmark_center(img, V)
+    return img
+
+
 def cover_ebs(spec: dict, pal: dict) -> Image.Image:
     v = spec['variant']
     V = variant_style(v, pal)
@@ -475,6 +538,9 @@ def illus_for(idr: str):
 
 # ── 커버 스펙 (표시 순서 = 최신순. variant A/B/C 를 번갈아 배치) ───────────────
 SPECS = [
+    dict(id='math-01', kind='math', variant='solid', label='수학 · 1편',
+         l1='10 만들기', k1='10', l2='보물지도 덧셈 놀이', k2='보물지도', filled=7,
+         caption='예비초 · 초1 무료 학습지 · 하루 10분'),
     dict(id='today-10', kind='today', variant='solid', label='한글·수학 · 10편', num='10',
          l1='아기 토끼의', l2='새해 떡국 잔치', k2='떡국'),
     dict(id='hanja-6-2', kind='hanja', variant='tint', label='한자 6급 · 2편', chars='牛馬羊犬魚耳',
@@ -556,6 +622,8 @@ def main():
             img = cover_hanja(sp, pal)
         elif k == 'ebs':
             img = cover_ebs(sp, pal)
+        elif k == 'math':
+            img = cover_math(sp, pal)
         else:
             raise SystemExit(f'알 수 없는 kind: {k}')
         finish(img, out)

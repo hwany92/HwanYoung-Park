@@ -8,7 +8,7 @@
     "email": "welcome-park@naver.com",
     "tagline": "예비초·초1을 위한 무료 학습지 PDF, 매일 아침 한 장",
     "description": "예비초·초1 학부모를 위한 무료 학습지 PDF 자료실. 하루 10~15분 분량의 한글·수학 학습지, 대한검정회 한자 급수별 문제집, EBS 「역사가 술술」 한국사 활동지를 A4 PDF로 무료로 받아가세요.",
-    "updated": "2027-01-01"
+    "updated": "2027-01-02"
   },
   "categories": [
     {
@@ -90,6 +90,27 @@
     }
   ],
   "materials": [
+    {
+      "id": "math-01",
+      "category": "math",
+      "stage": "1편",
+      "title": "수학 퀘스트 1편 · 10 만들기",
+      "subtitle": "10칸 상자 짝꿍 · 보물지도 길찾기 놀이 · 덧셈 미션 7문항 · A4 3쪽",
+      "grade": "예비초·초1",
+      "grades": ["pre", "g1"],
+      "subjects": ["math"],
+      "date": "2027-01-02",
+      "tags": ["10 만들기", "10 짝꿍", "보물지도", "길찾기 놀이", "수학 퀘스트", "예비초 수학", "초1 덧셈", "무료 학습지"],
+      "cover": "assets/covers/math-01.webp",
+      "thumb": "assets/thumbs/math-01.webp",
+      "pdf": "assets/pdf/math-01.pdf",
+      "play": "play/math-01.html",
+      "previews": [
+        "assets/previews/math-01-p1.webp",
+        "assets/previews/math-01-p2.webp",
+        "assets/previews/math-01-p3.webp"
+      ]
+    },
     {
       "id": "today-10",
       "category": "today",
